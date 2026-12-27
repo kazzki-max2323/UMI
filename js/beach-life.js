@@ -27,7 +27,7 @@ mvPosition=modelMatrix*mvPosition;mvPosition.y+=(ns(og.xz*.55)-.5)*.09*smoothste
   // ================= たき火 =================
   const F = at(6.5, 12.5); let lit = 0, want = 0, fireT = 0; U.fireP.value.copy(F);
   const stoneM = std({ roughness: .9 }), woodM = std({ roughness: .92 });
-  add(merge(Array.from({ length: 13 }, (_, k) => { const a = k / 13 * TAU + R(-.06, .06), g = rockG(k * 7 + 3, .8, 6), h = .115 + k % 4 * .012; g.rotateY(k * 2); g.scale(h, .1 + k % 3 * .016, .115); return g.translate(Math.cos(a) * .52, .03, Math.sin(a) * .52); })), stoneM).position.copy(F);
+  add(merge(Array.from({ length: 13 }, (_, k) => { const a = k / 13 * TAU + R(-.06, .06), g = rockG(k * 7 + 3, .8, 6), h = .115 + k % 4 * .012; g.rotateY(k * 2); g.scale(h * .82, .084 + k % 3 * .013, .095); return g.translate(Math.cos(a) * .42, .024, Math.sin(a) * .42); })), stoneM).position.copy(F);
   const lamp = new THREE.PointLight('#ff8a3a', 0, 16, 1.7); lamp.position.set(F.x, F.y + .6, F.z); scene.add(lamp);
   const flameU = { ...U, lit: { value: 0 } }, box = new THREE.BoxGeometry(1.3, 1.9, 1.3); box.translate(0, .95, 0);
   const flame = new THREE.Mesh(box, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, uniforms: flameU, vertexShader: 'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}', fragmentShader: 'varying vec3 w;uniform vec3 fireP,lean;uniform vec2 fbx;uniform float lit;uniform vec4 fs[6];uniform highp sampler3D fz;uniform float oxu;' + LIB + `
