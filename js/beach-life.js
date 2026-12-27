@@ -36,7 +36,7 @@ float nz3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=i.xy+i.z*vec
 vec4 nz(vec3 p){vec3 i=floor(p),f=p-i;return textureLod(fz,(i+f*f*(3.-2.*f)+.5)/32.,0.);}
 void main(){vec3 ro=cameraPosition-fireP,rd=normalize(w-cameraPosition),iv=1./rd,a=(vec3(-fbx.x,0.,-fbx.x)-ro)*iv,b=(vec3(fbx.x,fbx.y,fbx.x)-ro)*iv,lo=min(a,b),hi=max(a,b);float t0=max(max(lo.x,max(lo.y,lo.z)),0.),t1=min(hi.x,min(hi.y,hi.z));if(t1<=t0)discard;
 float st=(t1-t0)/20.,t=t0+st*(.25+.5*hs(gl_FragCoord.xy+fract(uT)*61.));vec3 c=vec3(0.);float od=0.;for(int i=0;i<20;i++){vec3 p=ro+rd*t;t+=st;if(p.y>1.7||dot(p.xz,p.xz)>.34)continue;
-vec2 nm=nz(vec3(p.x*2.9,p.y*1.9-uT*2.5,p.z*2.9)).xy;float n=nm.x,m=nm.y,k=nz(vec3(p.x*8.,p.y*4.-uT*4.8,p.z*8.)).z,k2=nz(vec3(p.x*17.,p.y*8.-uT*7.5,p.z*17.)).w;float d=0.,ym=1.;
+vec2 nm=nz(vec3(p.x*2.9,p.y*1.9-uT*1.85,p.z*2.9)).xy;float n=nm.x,m=nm.y,k=nz(vec3(p.x*8.,p.y*4.-uT*3.5,p.z*8.)).z,k2=nz(vec3(p.x*17.,p.y*8.-uT*5.4,p.z*17.)).w;float d=0.,ym=1.;
 for(int j=0;j<6;j++){vec4 s=fs[j];if(s.w<.015)continue;float H=.13+1.22*s.w*(.86+.28*n),y=(p.y-s.y+.03)/H;if(y<0.||y>1.)continue;vec2 q=p.xz-s.xz*(1.-.55*y)-lean.xz*y*y*H+(vec2(n,m)-.5)*(.05+y*.62)*(.35+.75*s.w);float r=length(q),R=(.055+.215*s.w)*pow(1.-y,.75)*(.55+.45*smoothstep(0.,.16,y));
 float e=smoothstep(R,R*.18,r+(k-.4)*(.1+.42*s.w)*(.25+y)+(k2-.5)*.12*(.3+y))*smoothstep(.98,.3,y+(k-.5)*.5)*smoothstep(0.,.09,y);if(e>d){d=e;ym=y;}}
 if(d<.004)continue;float h=clamp(d*(1.15-ym*.9),0.,1.);od+=d*st;c+=mix(vec3(1.,.17,.008),vec3(1.,.46,.085),h*h)*d*(.2+h*h)*(1.-.45*ym)*st;}

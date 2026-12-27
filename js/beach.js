@@ -186,7 +186,7 @@ const pass = (m, rt) => { fsQ.material = m; renderer.setRenderTarget(rt); render
 let shF = 0; function render() { GAME.clouds?.step(); renderer.shadowMap.autoUpdate = shF++ % 3 === 0; renderer.setRenderTarget(rtM); renderer.render(scene, cam); let src = rtM.texture; bl.forEach(([a, b], i) => { const u = blurM.uniforms; u.th.value = i ? 0 : 1.15 / M.exp[0]; u.t.value = src; u.d.value.set(1 / a.width, 0); pass(blurM, b); u.th.value = 0; u.t.value = b.texture; u.d.value.set(0, 1 / a.height); pass(blurM, a); src = a.texture; }); pass(outM, null); }
 // ================= 1日の流れ =================
 // 緯度38度（新潟）の夏至のころの太陽。海は北むきなので、朝は右の海からのぼり、夕方は左の海へしずむ。月は海の上を通す
-const DAY_SEC = 600, DAY = { h: 4.4, run: true, el: 0, az: 0 };
+const DAY_SEC = 7200, DAY = { h: 4.4, run: true, el: 0, az: 0 };
 const sunAt = h => { const r = Math.PI / 180, f = 38 * r, d = 23.44 * r, H = (h - 12) * 15 * r; return [Math.asin(Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H)), Math.atan2(-Math.cos(d) * Math.sin(H), Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.cos(H) * Math.sin(f))]; };
 const MOON_EL = -7.5 * Math.PI / 180;
 // その時刻に光ってくる方向（太陽か月）と、太陽の高さ
