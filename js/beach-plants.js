@@ -50,16 +50,17 @@
   const spot = (x, s, o) => { const z = shoreJ(x) + s; return { x, z, y: bedJ(x, z), ry: rv() * TAU, ...o }; }, tilt = q => { const e = .5, dx = (bedJ(q.x + e, q.z) - bedJ(q.x - e, q.z)) / (2 * e), dz = (bedJ(q.x, q.z + e) - bedJ(q.x, q.z - e)) / (2 * e), c = Math.cos(q.ry), n = Math.sin(q.ry); q.rx = Math.atan(dz * c + dx * n); q.rz = Math.atan(dx * c - dz * n); return q; };
   const half = coarse ? .55 : 1, edge = x => 32 + 2.6 * Math.sin(x * .11) + 1.7 * Math.sin(x * .29 + 1); // 林の手前のふち
   const bushes = [bush(0, 96), bush(1, 105), bush(i => i % 3 ? 0 : 2, 96)], LB = [[], [], []], gr = ['#ffffff', '#e4edcf', '#d2e0bd', '#f3ecc8'];
-  for (let x = -175; x < 175; x += 1.25) { const f = edge(x); LB[rv() < .1 ? 2 : vn(x * .12, 3, 1) > .5 ? 0 : 1].push(spot(x + rr(-.6, .6), f + rr(0, 2), { s: rr(.75, 1.25), c: pk(gr) })); if (rv() < .9) LB[rv() < .55 ? 0 : 1].push(spot(x + rr(-.8, .8), f + rr(3, 6), { s: rr(1.4, 2.1), c: pk(gr) })); if (rv() < .7) LB[rv() < .4 ? 0 : 1].push(spot(x + rr(-.8, .8), f + rr(7, 12), { s: rr(1.9, 2.8), c: pk(gr) })); }
+  for (let x = -175; x < 175; x += 2.3) { const f = edge(x); if (vn(x * .055, 7, 2) < .4) continue; // ところどころ切れ目を作る
+    LB[rv() < .1 ? 2 : vn(x * .12, 3, 1) > .5 ? 0 : 1].push(spot(x + rr(-.6, .6), f + rr(0, 2), { s: rr(.75, 1.25), c: pk(gr) })); if (rv() < .9) LB[rv() < .55 ? 0 : 1].push(spot(x + rr(-.8, .8), f + rr(3, 6), { s: rr(1.4, 2.1), c: pk(gr) })); if (rv() < .7) LB[rv() < .4 ? 0 : 1].push(spot(x + rr(-.8, .8), f + rr(7, 12), { s: rr(1.9, 2.8), c: pk(gr) })); }
   LB.forEach((l, i) => { l.forEach(q => { q.sy = q.s * rr(.85, 1.2); q.y -= .12; }); lay(bushes[i], leafCard, l, true); });
-  for (let v = 0; v < 3; v++) { const [c, w] = tree(v % 2), l = []; for (let x = -190 + v * 3.1; x < 190; x += rr(6.5, 11)) l.push(spot(x, edge(x) + rr(9, 26), { s: rr(.95, 1.6), c: pk(gr) })); lay(c, leafCard, l, false); lay(w, solid, l.map(q => ({ ...q, c: 0 })), false); }
+  for (let v = 0; v < 3; v++) { const [c, w] = tree(v % 2), l = []; for (let x = -190 + v * 3.1; x < 190; x += rr(15, 27)) l.push(spot(x, edge(x) + rr(9, 26), { s: rr(.95, 1.6), c: pk(gr) })); lay(c, leafCard, l, false); lay(w, solid, l.map(q => ({ ...q, c: 0 })), false); }
   // 草むら。風でたまった砂の上に、かたまって生える
   const clear = (x, z) => Math.hypot(x - F.x, z - F.z) > 5, G1 = [], G2 = [], G3 = [], gc = ['#ffffff', '#f2e6b8', '#dfe8c4', '#e8dcae'];
-  for (let k = 0; k < 480 * half; k++) { const x0 = rr(-160, 160), s0 = 21 + rv() ** .7 * 12, n = 3 + rv() * 9 | 0; for (let i = 0; i < n; i++) { const a = rv() * TAU, r = rv() ** .6 * 1.7, q = spot(x0 + Math.cos(a) * r, s0 + Math.sin(a) * r * .8, { s: rr(.55, 1.15) * (1.15 - r * .25), c: pk(gc) }); if (clear(q.x, q.z)) (i % 3 ? G1 : G2).push(q); } }
+  for (let k = 0; k < 150 * half; k++) { const x0 = rr(-160, 160), s0 = 21 + rv() ** .7 * 12, n = 3 + rv() * 9 | 0; for (let i = 0; i < n; i++) { const a = rv() * TAU, r = rv() ** .6 * 1.7, q = spot(x0 + Math.cos(a) * r, s0 + Math.sin(a) * r * .8, { s: rr(.55, 1.15) * (1.15 - r * .25), c: pk(gc) }); if (clear(q.x, q.z)) (i % 3 ? G1 : G2).push(q); } }
   lay(tuft(coarse ? 16 : 26, .85, .0085, .62, 4, [.2, .25, .09], [.52, .5, .25]), blade, G1, false); lay(tuft(coarse ? 14 : 22, 1.05, .007, .85, 4, [.24, .27, .11], [.62, .56, .32]), blade, G2, false);
   // とがった葉のリュウゼツラン
-  for (let k = 0; k < 46; k++) { const x = -165 + k * 7.3 + rr(-2.5, 2.5); G3.push(spot(x, edge(x) - rr(.6, 2.4), { s: rr(.7, 1.25), c: pk(['#ffffff', '#dcebe0']) })); } lay(tuft(34, 1.15, .055, .95, 5, [.13, .22, .13], [.3, .4, .24], true), blade, G3, true);
-  const Vn = []; for (let k = 0; k < 250 * half; k++) { const x0 = rr(-150, 150), q = tilt(spot(x0, 17.5 + rv() ** .8 * 14, { s: rr(1, 1.9), c: pk(gr) })); if (clear(q.x, q.z)) { q.sy = 1; Vn.push(q); } } lay(vine(), leafCard, Vn, false);
+  for (let k = 0; k < 20; k++) { const x = -165 + k * 16.8 + rr(-2.5, 2.5); G3.push(spot(x, edge(x) - rr(.6, 2.4), { s: rr(.7, 1.25), c: pk(['#ffffff', '#dcebe0']) })); } lay(tuft(34, 1.15, .055, .95, 5, [.13, .22, .13], [.3, .4, .24], true), blade, G3, true);
+  const Vn = []; for (let k = 0; k < 95 * half; k++) { const x0 = rr(-150, 150), q = tilt(spot(x0, 17.5 + rv() ** .8 * 14, { s: rr(1, 1.9), c: pk(gr) })); if (clear(q.x, q.z)) { q.sy = 1; Vn.push(q); } } lay(vine(), leafCard, Vn, false);
   // ながめる時の場所を2つ追加：林にそった小道と、花のさく砂地
   SHOTS.push(u => { const x = 4 - u * 5; return [x, shoreJ(x) + 23, 1.35, x - 16, shoreJ(x - 16) + 31, 2.9]; }, u => { const x = -5 + u * 2.4; return [x, shoreJ(x) + 18.5, .95, x + 5, shoreJ(x) + 33, 2]; });
 }

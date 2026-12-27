@@ -10,3 +10,4 @@
 h1{white-space:nowrap}
 #day{display:flex;align-items:center;gap:14px;flex:1 1 300px;max-width:560px;pointer-events:auto}#clock{font-size:26px;line-height:1;width:3em;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000a}#hour{flex:1;height:44px;margin:0;accent-color:#ffd27a;touch-action:none;cursor:pointer}
 .row{flex-wrap:nowrap;align-items:center}@media(max-width:640px){#day{gap:8px;flex-basis:0}#clock{font-size:20px}}
+.touching .bt{display:none}.touching.swim .bt{display:flex}
