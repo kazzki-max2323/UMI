@@ -56,7 +56,7 @@
   // 草むら。風でたまった砂の上に、かたまって生える
   const clear = (x, z) => Math.hypot(x - F.x, z - F.z) > 5, G1 = [], G2 = [], G3 = [], gc = ['#ffffff', '#f2e6b8', '#dfe8c4', '#e8dcae'];
   for (let k = 0; k < 480 * half; k++) { const x0 = rr(-160, 160), s0 = 21 + rv() ** .7 * 12, n = 3 + rv() * 9 | 0; for (let i = 0; i < n; i++) { const a = rv() * TAU, r = rv() ** .6 * 1.7, q = spot(x0 + Math.cos(a) * r, s0 + Math.sin(a) * r * .8, { s: rr(.55, 1.15) * (1.15 - r * .25), c: pk(gc) }); if (clear(q.x, q.z)) (i % 3 ? G1 : G2).push(q); } }
-  lay(tuft(coarse ? 16 : 26, .85, .0085, .62, 4, [.2, .25, .09], [.52, .5, .25]), blade, G1, !coarse); lay(tuft(coarse ? 14 : 22, 1.05, .007, .85, 4, [.24, .27, .11], [.62, .56, .32]), blade, G2, !coarse);
+  lay(tuft(coarse ? 16 : 26, .85, .0085, .62, 4, [.2, .25, .09], [.52, .5, .25]), blade, G1, false); lay(tuft(coarse ? 14 : 22, 1.05, .007, .85, 4, [.24, .27, .11], [.62, .56, .32]), blade, G2, false);
   // とがった葉のリュウゼツラン
   for (let k = 0; k < 46; k++) { const x = -165 + k * 7.3 + rr(-2.5, 2.5); G3.push(spot(x, edge(x) - rr(.6, 2.4), { s: rr(.7, 1.25), c: pk(['#ffffff', '#dcebe0']) })); } lay(tuft(34, 1.15, .055, .95, 5, [.13, .22, .13], [.3, .4, .24], true), blade, G3, true);
   const Vn = []; for (let k = 0; k < 250 * half; k++) { const x0 = rr(-150, 150), q = tilt(spot(x0, 17.5 + rv() ** .8 * 14, { s: rr(1, 1.9), c: pk(gr) })); if (clear(q.x, q.z)) { q.sy = 1; Vn.push(q); } } lay(vine(), leafCard, Vn, false);
