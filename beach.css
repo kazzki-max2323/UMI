@@ -11,3 +11,6 @@ h1{white-space:nowrap}
 #day{display:flex;align-items:center;gap:14px;flex:1 1 300px;max-width:560px;pointer-events:auto}#clock{font-size:26px;line-height:1;width:3em;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000a}#hour{flex:1;height:44px;margin:0;accent-color:#ffd27a;touch-action:none;cursor:pointer}
 .row{flex-wrap:nowrap;align-items:center}@media(max-width:640px){#day{gap:8px;flex-basis:0}#clock{font-size:20px}}
 .touching .bt{display:none}.touching.swim .bt{display:flex}
+#fire{display:grid;gap:12px;justify-items:center;pointer-events:none}#fsay{min-height:1.5em;font-size:18px;font-weight:700;text-align:center;text-shadow:0 1px 8px #000,0 0 2px #000;opacity:0;transition:opacity .6s}#fsay.on{opacity:1}
+#fbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;touch-action:none}#fbtn button{background:#1a100ac9;border-color:#ffb07a55}#fbtn .hot{background:#d8571b;border-color:#ffc08a}#fbtn kbd{margin-right:7px}
+.fire #hint,.fire #touch{display:none!important}@media(max-width:640px){#fsay{font-size:16px}#fbtn button{padding:10px 11px}}
