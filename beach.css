@@ -1,0 +1,12 @@
+.top{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#auto{background:#0b7f8c;border-color:#7fe3ea}button{background:#0c1c2699}
+#hint{padding-right:0}#back{position:fixed;right:14px;top:14px;display:none;opacity:.35}.clean #back{display:block}.clean #touch #stick{opacity:.35}
+@media(max-width:640px){header{align-items:flex-start;padding:12px}.top button{padding:8px 10px;font-size:13px;min-height:44px}#moods{flex-wrap:nowrap}#moods button{padding:10px 9px;font-size:13px}.row{gap:8px}footer{padding:14px 12px}}
+#got{font-size:14px;font-weight:700;text-shadow:0 1px 5px #000a}
+#act{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:2;min-height:48px;padding:10px 20px;background:#0c1c26c0}
+#say{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;font-size:20px;font-weight:700;text-shadow:0 1px 8px #000,0 0 2px #000;opacity:0;transition:opacity .35s;pointer-events:none}#say.on{opacity:1}
+.clean #act,.clean #say{display:none}
+#got{white-space:nowrap}.touching #act{left:auto;right:16px;bottom:190px;transform:none;min-height:60px}
+@media(max-height:480px){.touching #act{bottom:110px}}@media(max-width:640px){#got{font-size:12px}#say{font-size:17px}}
+h1{white-space:nowrap}
+#day{display:flex;align-items:center;gap:14px;flex:1 1 300px;max-width:560px;pointer-events:auto}#clock{font-size:26px;line-height:1;width:3em;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000a}#hour{flex:1;height:44px;margin:0;accent-color:#ffd27a;touch-action:none;cursor:pointer}
+.row{flex-wrap:nowrap;align-items:center}@media(max-width:640px){#day{gap:8px;flex-basis:0}#clock{font-size:20px}}
