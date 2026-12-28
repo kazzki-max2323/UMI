@@ -449,11 +449,19 @@ if(p.w<1.)p=mix(r,p,(r.w-1.)/(r.w-p.w));else if(r.w<1.)r=mix(p,r,(p.w-1.)/(p.w-r
   // 自動カメラが見上げる先を選ぶ（海のほうの、ほどよい高さの星座）
   Object.defineProperty(GAME.stars, 'busy', { get: () => lines.length > 0 || after > 0 }); Object.defineProperty(GAME.stars, 'hold', { get: () => !!cur && (lines.length > 0 || after > 0) });
   GAME.stars.aim = () => { if (!ok() || (lines.length && !cur)) end(1); if (!ok()) return null; if (after > 0) { after = 0; cur = null; al = 0; } if (!(cur && lines.length)) { const all = SKY.filter(s => !last.includes(s) && low(s) > .1 && world(s.m).y < .93), sea = all.filter(s => { world(s.m); return v.z < -.12 * Math.hypot(v.x, v.z); }), c = sea.length && Math.random() < .65 ? sea : all; if (!c.length) return null; begin(c[Math.random() * c.length | 0]); lt = 5; age = -4; } return world(cur.m).clone(); };
+  // じーっと見つめる：手動で空を見ていて、7秒ほど視線が動かなければ、まん中にある星座の話をする
+  for (const s of SKY) s.R = Math.max(...s.p.map(p => p.angleTo(s.m)));
+  const gA = new V3(0, -1, 0), gD = new V3(), gI = new V3(), gE = new THREE.Matrix3(), gS = new V3(); let gT = 0, gN = 0;
+  const near = () => { gI.copy(gD).applyMatrix3(gE.copy(E).transpose()).normalize(); const L = []; for (const s of SKY) { if (world(s.m).y < .05) continue; const dm = s.m.angleTo(gI); if (dm > s.R + .16) continue; let d = 9; for (const l of CON[s.c]) for (let i = 1; i < l.length; i++) { const a = eq(l[i - 1]), b = eq(l[i]); for (let k = 0; k <= 4; k++) d = Math.min(d, gS.copy(a).lerp(b, k / 4).normalize().angleTo(gI)); } if (dm < s.R * .4) d = Math.min(d, .1); L.push([d * 3.4 + dm / (s.R + .05) * .5 + s.R * .4, s]); }
+    L.sort((a, b) => a[0] - b[0]); if (!L.length || L[0][0] > 1.05) return null; const T = L.filter(q => q[0] < L[0][0] + .22 && q[0] < 1.05); return (T.find(q => !last.includes(q[1])) || T.sort((a, b) => last.indexOf(b[1]) - last.indexOf(a[1]))[0])[1]; };
+  const gaze = (dt, good, f) => { const e = cam.matrixWorld.elements; gD.set(-e[8], -e[9], -e[10]).normalize(); if (!good || GAME.auto || f?.on && f.cine || gD.y < .12) { gT = gN = 0; return; }
+    if (gD.angleTo(gA) > .045) { gA.copy(gD); gT = gN = 0; return; } gT += dt; if (gT < (gN ? 14 : 7)) return; if (gN && (lines.length || after > 0)) { gT = 0; return; } const s = near(); gT = 0; if (!s) return; gN++; if (cur && lines.length) { gI.copy(gD).applyMatrix3(gE.copy(E).transpose()); if (cur.m.angleTo(gI) < cur.R * .6 + .05) return; } hush(); begin(s); };
+  GAME.stars.near = () => near()?.n;
   GAME.stars.tell = c => begin(c ? SKY.find(s => s.c === c) : null);
   GAME.stars.talk = dt => {
     if (shown && GAME.fire?.on) hush(); const f = GAME.fire, good = ok(), free = !f?.on || f.quiet;
     if (!good && (lines.length || al > 0 || after > 0)) { lines = []; after = 0; hush(); }
-    if (lines.length) { if ((lt -= dt) <= 0) { if (li >= lines.length) end(); else if (free || lt < -12) { const s = lines[li++], t = 3.2 + s.length * .115; say(s, t); lt = t + .9; if (li > 1 && !f?.on) { txt.classList.remove('on'); void txt.offsetWidth; txt.classList.add('on'); } } } }
+    gaze(dt, good, f); if (lines.length) { if ((lt -= dt) <= 0) { if (li >= lines.length) end(); else if (free || lt < -12) { const s = lines[li++], t = 3.2 + s.length * .115; say(s, t); lt = t + .9; if (li > 1 && !f?.on) { txt.classList.remove('on'); void txt.offsetWidth; txt.classList.add('on'); } } } }
     else if (after > 0) { if ((after += dt) > AFTER) after = 0; }
     else if (good && free && (wait -= dt) < 0) { const c = SKY.filter(s => !last.includes(s) && low(s) > .06 && seen(s) > .7); begin(c.length && Math.random() < .55 ? c[Math.random() * c.length | 0] : null); }
     const hold = !!cur && good && (lines.length > 0 || after > 0), want = hold && after < 5; al = clamp(al + (want ? dt / 1.2 : -dt / 4), 0, 1); gk = clamp(gk + (hold && after < AFTER - 6 && age > 1 ? dt / 3 : -dt / 5), 0, 1); glow.visible = gk > 0; gU.k.value = gk * .75 * (.85 + .15 * Math.sin(U.uT.value * 1.1)); gU.sz.value = clamp(rtM.height / 48, 6, 22); clearTrees(hold && (GAME.fire?.cine === 7 || seen(cur) > .5), dt); if (cur && lines.length) age += dt; mesh.visible = al > 0 && !!cur;
