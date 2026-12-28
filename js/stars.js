@@ -54,9 +54,137 @@ vec2 q=floor(u*vec2(1536.,384.));float h=hh(q);c*=.82+.36*hh(q+7.);c+=vec3(.85,.
   const mg = new THREE.PlaneGeometry(1, 1, 24, 1), mU = { ...U, a: { value: new V3(0, 1, 0) }, b: { value: new V3(0, 1, 0) }, t: { value: 2 }, w: { value: .002 }, I: { value: 1 }, len: { value: .5 } }, met = new THREE.Mesh(mg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: mU, vertexShader: 'uniform vec3 a,b;uniform float t,w,I,len;varying float x,y,v;' + LIB + VIS + 'void main(){x=position.x+.5;y=position.y*2.;float s=clamp(t-(1.-x)*len,0.,1.);vec3 d=normalize(mix(a,b,s)),n=normalize(cross(d,b-a));v=clr(d)*I*smoothstep(0.,.12,t)*smoothstep(1.+len,.75,t)*smoothstep(.02,.16,d.y);d+=n*y*w*(.15+.85*x);gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+d*2850.,1.);}', fragmentShader: 'varying float x,y,v;void main(){float s=pow(x,2.6)*exp(-y*y*4.)+smoothstep(.9,1.,x)*exp(-y*y*9.)*1.6;gl_FragColor=vec4(mix(vec3(.4,.75,1.),vec3(1.,.97,.9),pow(x,3.))*s*v,1.);}' })); met.frustumCulled = false; met.renderOrder = 7; met.visible = false; scene.add(met);
   let next = 9, dur = 1; const rr = (a, b) => a + Math.random() * (b - a), fall = big => { const e = cam.matrixWorld.elements, yaw = Math.atan2(-e[8], e[10]), az = yaw + rr(-.6, .6), el = rr(.32, .95), at = (az, el) => new V3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)), s = rr(.16, .34) * (big ? 1.5 : 1), q = rr(-1.2, 1.2); mU.a.value.copy(at(az, el)); mU.b.value.copy(at(az + Math.sin(q) * s / Math.cos(el), Math.max(.08, el - Math.cos(q) * s))); mU.t.value = 0; mU.w.value = big ? .0034 : rr(.0016, .0023); mU.I.value = big ? 9 : rr(2.2, 4.2); mU.len.value = rr(.45, .7); dur = big ? rr(1, 1.5) : rr(.45, .8); met.visible = true;
     const v = mU.a.value.clone().lerp(mU.b.value, .6).normalize().multiplyScalar(1000).add(cam.position).project(cam); if (v.z < 1 && Math.abs(v.x) < .92 && Math.abs(v.y) < .92 && (big || Math.random() < .6)) setTimeout(() => { const L = big ? ['うわ、大きい！ いまの見た？', 'すごい流れ星だ…！'] : ['あ、流れ星', '流れ星だ。願いごと、まにあわなかったな', 'いま、流れた']; const s = L[Math.random() * L.length | 0]; GAME.fire?.on ? GAME.fire.say(s, 4.5) : GAME.auto || GAME.life?.say(s); }, 500); };
-  GAME.stars = { fall, mw, mesh: stars, update(dt) {
+  GAME.stars = { fall, mw, E, VIS, mesh: stars, update(dt) {
     const s = U.star.value; stars.visible = s > .01 && !(GAME.sea?.under); if (!drawn && U.n3.value) { drawn = true; pass(mwM, mw); }
-    const t = (DAY.h * 15 - 60) * Math.PI / 180, f = 38 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), cf = Math.cos(f), sf = Math.sin(f); E.set(q, -c, 0, cf * c, cf * q, sf, -sf * c, -sf * q, cf); G.copy(E).transpose().premultiply(GAL); uni.sc.value = clamp(rtM.height / 760, .5, 2.2);
+    const t = (DAY.h * 15 - 60) * Math.PI / 180, f = 38 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), cf = Math.cos(f), sf = Math.sin(f); E.set(q, -c, 0, cf * c, cf * q, sf, -sf * c, -sf * q, cf); G.copy(E).transpose().premultiply(GAL); uni.sc.value = clamp(rtM.height / 760, .5, 2.2); GAME.stars.talk?.(dt);
     if (met.visible) { mU.t.value += dt / dur; if (mU.t.value > 1 + mU.len.value) met.visible = false; } else if (s > .6 && !calm && (next -= dt) < 0) { next = rr(14, 48); fall(Math.random() < .1); }
   } };
+}
+// 星座の線（d3-celestial の constellations.lines.json から）
+const CON = {"Sco":[[[239.71,-26.11],[240.08,-22.62],[241.36,-19.81]],[[240.08,-22.62],[245.3,-25.59],[247.35,-26.43],[248.97,-28.22],[252.54,-34.29],[252.97,-38.05],[253.65,-42.36],[258.04,-43.24],[264.33,-43.0],[266.9,-40.13],[265.62,-39.03],[263.4,-37.1]]],"Lyr":[[[281.19,37.61],[281.09,39.61],[279.23,38.78],[281.19,37.61],[283.63,36.9],[284.74,32.69],[282.52,33.36],[281.19,37.61]]],"Aql":[[[296.56,10.61],[297.7,8.87],[298.83,6.41],[302.83,-0.82],[298.12,1.01],[291.37,3.11],[286.35,13.86],[297.7,8.87],[291.37,3.11],[286.56,-4.88]]],"Cyg":[[[318.23,30.23],[311.55,33.97],[305.56,40.26],[296.24,45.13],[292.43,51.73],[289.28,53.37]],[[310.36,45.28],[305.56,40.26],[299.08,35.08],[292.68,27.96]]],"Sgr":[[[274.41,-36.76],[276.04,-34.38],[275.25,-29.83],[276.99,-25.42],[273.44,-21.06]],[[290.66,-44.46],[290.97,-40.62],[285.65,-29.88],[281.41,-26.99],[276.99,-25.42]],[[298.82,-41.87],[299.93,-35.28],[298.96,-26.3],[294.18,-24.88],[291.32,-24.51],[288.89,-25.26],[283.82,-26.3],[281.41,-26.99],[275.25,-29.83],[271.45,-30.42],[276.04,-34.38],[285.65,-29.88],[286.74,-27.67],[283.82,-26.3],[286.17,-21.74],[287.44,-21.02],[289.41,-18.95],[290.42,-17.85],[290.43,-15.96]],[[286.17,-21.74],[284.43,-21.11],[283.54,-22.74],[283.82,-26.3]]],"Boo":[[[206.82,17.46],[208.67,18.4],[213.92,19.18],[217.96,30.37],[218.02,38.31],[225.49,40.39],[228.88,33.31],[221.25,27.07],[213.92,19.18],[220.29,13.73]],[[218.02,38.31],[214.1,46.09],[213.37,51.79],[216.3,51.85],[214.1,46.09]]],"Vir":[[[176.46,6.53],[177.67,1.76],[184.98,-0.67],[190.42,-1.45],[197.49,-5.54],[201.3,-11.16],[214.0,-6.0],[220.77,-5.66]],[[195.54,10.96],[193.9,3.4],[190.42,-1.45]],[[197.49,-5.54],[203.67,-0.6],[210.41,1.54],[221.56,1.89]]],"CrB":[[[233.23,31.36],[231.96,29.11],[233.67,26.71],[235.69,26.3],[237.4,26.07],[239.4,26.88],[240.36,29.85]]],"Her":[[[245.48,19.15],[247.56,21.49],[250.32,31.6],[250.72,38.92],[248.53,42.44],[244.94,46.31],[242.19,44.93],[238.17,42.45]],[[250.32,31.6],[255.07,30.93]],[[250.72,38.92],[258.76,36.81]],[[269.06,37.25],[260.92,37.15],[258.76,36.81],[255.07,30.93],[258.76,24.84],[266.61,27.72],[269.44,29.25],[271.89,28.76]],[[258.66,14.39],[247.56,21.49]]],"Oph":[[[269.76,-9.77],[266.97,2.71],[265.87,4.57],[263.73,12.56],[254.42,9.38],[247.73,1.98],[243.59,-3.69],[244.58,-4.69],[249.29,-10.57],[257.59,-15.72]],[[254.42,9.38],[249.29,-10.57],[247.78,-16.61],[246.76,-18.46],[246.03,-20.04],[246.4,-23.45]],[[265.87,4.57],[257.59,-15.72],[260.5,-25.0],[261.84,-29.87]]],"Cap":[[[304.41,-12.51],[305.25,-14.78],[307.22,-17.81],[311.52,-25.27],[312.96,-26.92],[321.67,-22.41],[326.76,-16.13],[325.02,-16.66],[320.56,-16.83],[316.49,-17.23],[304.41,-12.51]]],"Peg":[[[332.5,33.18],[340.75,30.22],[345.94,28.08],[2.1,29.09],[3.31,15.18],[346.19,15.21],[341.67,12.17],[340.37,10.83],[332.55,6.2],[326.05,9.88]],[[346.19,15.21],[345.94,28.08],[342.5,24.6],[341.63,23.57],[331.75,25.35],[326.16,25.64]]],"And":[[[30.97,42.33],[17.43,35.62],[9.83,30.86],[2.1,29.09]],[[14.3,23.42],[11.83,24.27],[9.64,29.31],[9.83,30.86],[9.22,33.72],[354.53,43.27],[345.48,42.33]],[[354.53,43.27],[355.1,44.33],[354.39,46.46]],[[17.43,35.62],[14.19,38.5],[12.45,41.08],[17.38,47.24],[24.5,48.63]],[[355.1,44.33],[356.51,46.42]]],"Cas":[[[28.6,63.67],[21.45,60.24],[14.18,60.72],[10.13,56.54],[2.29,59.15]]],"Per":[[[56.08,32.29],[58.53,31.88],[59.74,35.79],[59.46,40.01],[56.3,42.58],[55.73,47.79],[54.12,48.19],[51.08,49.86],[46.2,53.51],[42.67,55.9],[43.56,52.76],[47.27,49.61],[47.37,44.86],[47.04,40.96],[47.82,39.61],[46.29,38.84],[44.69,39.66],[44.92,41.03],[47.04,40.96]],[[61.65,50.35],[63.72,48.41],[62.17,47.71],[55.73,47.79]],[[47.27,49.61],[41.05,49.23],[25.92,50.69]]],"Tau":[[[84.41,21.14],[68.98,16.51],[67.17,15.87],[64.95,15.63],[65.73,17.54],[67.15,19.18],[81.57,28.61]],[[64.95,15.63],[60.17,12.49],[51.79,9.73],[60.79,5.99]],[[51.79,9.73],[51.2,9.03],[54.22,0.4]]],"UMi":[[[236.01,77.79],[244.38,75.76],[230.18,71.83],[222.68,74.16],[236.01,77.79],[251.49,82.04],[263.05,86.59],[37.95,89.26]]],"Del":[[[308.3,11.3],[309.39,14.6],[309.91,15.91],[311.66,16.12],[310.86,15.07],[309.39,14.6]]],"Plo":[[[183.86,57.03],[165.93,61.75],[165.46,56.38],[178.46,53.69],[183.86,57.03],[193.51,55.96],[200.98,54.93],[206.89,49.31]]],"Tri":[[[279.24,38.78],[297.7,8.87],[310.36,45.28],[279.24,38.78]]]};
+// ================= 星の話：独り言にあわせて、空の星座が線でつながる =================
+{
+  const D = Math.PI / 180, eq = ([ra, de]) => new V3(Math.cos(de * D) * Math.cos(ra * D), Math.cos(de * D) * Math.sin(ra * D), Math.sin(de * D)), E = GAME.stars.E;
+  // n=名前 c=線 s=[星の名前, 赤経, 赤緯] t=話（1つの話は、2〜3回に分けてつぶやく）
+  const SKY = [
+    { n: 'さそり座', c: 'Sco', s: [['アンタレス', 247.35, -26.43]], t: [
+      ['海の上で、Sの字にのびてるのが、さそり座だ', '赤い星は、アンタレス。さそりの心臓だな', '太陽の700倍くらい大きいらしい。想像もつかないな'],
+      ['オリオンは、さそりに刺されて死んだ、って神話がある', 'だから、さそり座が沈むまで、オリオン座はのぼってこない', '星になっても、まだ逃げてるんだな'],
+      ['アンタレスって「火星に対抗するもの」って意味らしい', 'どっちも赤いから、張りあってるように見えたんだな'],
+      ['瀬戸内の漁師は、さそり座を「魚釣り星」と呼んだらしい', 'たしかに、大きな釣り針だ。海の上だと、なおさらそう見える']] },
+    { n: '夏の大三角', c: 'Tri', s: [['ベガ', 279.23, 38.78], ['アルタイル', 297.7, 8.87], ['デネブ', 310.36, 45.28]], t: [
+      ['ベガ、アルタイル、デネブ。つなぐと、夏の大三角だ', 'ベガが織姫で、アルタイルが彦星', 'あいだを、ちゃんと天の川が流れてる'],
+      ['織姫と彦星のあいだは、だいたい15光年', '光の速さで走っても、会うまでに15年かかる', '年に一度なんて、とても無理だな…'],
+      ['三角の中で、デネブだけは、けたちがいに遠い', '1000光年よりもっと遠いのに、1等星に見えてる', 'そばで見たら、とんでもない明るさなんだろうな']] },
+    { n: 'こと座', c: 'Lyr', s: [['ベガ', 279.23, 38.78]], t: [
+      ['いちばん明るいのがベガ。小さなこと座の星だ', 'オルフェウスが、死んだ妻を取りもどそうとして弾いた竪琴なんだって'],
+      ['ベガの光は、25年かけてここに届いてる', '25年前か。何してたかな…'],
+      ['1万2千年くらいたつと、ベガのあたりが空の北になるらしい', '地球の軸が、こまみたいにゆっくり首をふってるからだ']] },
+    { n: 'わし座', c: 'Aql', s: [['アルタイル', 297.7, 8.87]], t: [
+      ['アルタイルは彦星。17光年だから、星の中ではご近所さんだ', 'ものすごい速さで回ってて、少しつぶれた形をしてるらしい']] },
+    { n: 'はくちょう座', c: 'Cyg', s: [['デネブ', 310.36, 45.28], ['アルビレオ', 292.68, 27.96]], t: [
+      ['天の川の上を、大きな十字が飛んでる。はくちょう座だ', 'しっぽがデネブ、くちばしがアルビレオ'],
+      ['くちばしのアルビレオは、望遠鏡で見ると、金色と青の2つの星なんだ', '宮沢賢治は『銀河鉄道の夜』で、宝石にたとえてる'],
+      ['はくちょうの首のあたりに、ブラックホールがあるらしい', 'となりの星から吸いこまれるガスが、エックス線で光ってるんだって']] },
+    { n: 'いて座', c: 'Sgr', s: [['銀河の中心', 266.42, -29.01]], t: [
+      ['天の川のいちばん濃い所、あの奥が銀河の中心だ', 'ここから2万6千光年。人類がまだ氷河期を生きてたころの光だ'],
+      ['銀河のまん中には、太陽400万個分のブラックホールがある', 'あんなに静かに見えるのにな'],
+      ['いて座は、弓を引いた半人半馬の姿', '矢の先は、となりのさそりの心臓をねらってるんだって']] },
+    { n: 'うしかい座', c: 'Boo', s: [['アークトゥルス', 213.92, 19.18]], t: [
+      ['オレンジ色の明るい星は、アークトゥルス', '日本では「麦星」。麦を刈るころに、頭の上に来るからだ'],
+      ['アークトゥルスは、秒速100キロより速く動いてるらしい', '十何万年かしたら、目では見えない所まで行ってしまうんだって']] },
+    { n: 'おとめ座', c: 'Vir', s: [['スピカ', 201.3, -11.16]], t: [
+      ['白く光ってるのは、おとめ座のスピカ', '日本では「真珠星」とも呼ばれてる。いい名前だ']] },
+    { n: 'かんむり座', c: 'CrB', s: [], t: [
+      ['小さな半円に並んだ星、かんむり座だ', 'お酒の神さまが、花嫁におくった冠なんだって'],
+      ['かんむり座には、80年に一度くらい、急に明るくなる星がある', '一生に一度、見られるかどうかだな']] },
+    { n: 'ヘルクレス座', c: 'Her', s: [['M13', 250.42, 36.46]], t: [
+      ['ヘルクレスの腰のあたりに、星が何十万個も集まった球がある', '1974年に、あそこへ向けて電波の手紙を送ったんだ', '着くのは2万5千年後。返事は、さらに2万5千年後か']] },
+    { n: 'へびつかい座', c: 'Oph', s: [], t: [
+      ['大きいのに、あまり知られてないのが、へびつかい座', 'モデルは、死んだ人まで生き返らせた名医なんだって'],
+      ['太陽の通り道には、じつは、へびつかい座も入ってる', '12星座の占いからは、外されちゃったけどな']] },
+    { n: 'やぎ座', c: 'Cap', s: [], t: [
+      ['やぎ座は、下半分が魚なんだ', '怪物から逃げようと、あわてて川に飛びこんで、変身に失敗したらしい']] },
+    { n: 'いるか座', c: 'Del', s: [], t: [
+      ['小さなひし形に、しっぽがついてる。いるか座だ', '海に落ちた音楽家を、背中に乗せて助けたんだって', 'この海の上に、よく似合うな']] },
+    { n: 'ペガスス座', c: 'Peg', s: [], t: [
+      ['大きな四角が見えたら、もう秋の星だ。ペガススの体だな', '一晩ながめてると、季節を先まわりできるんだよな'],
+      ['太陽みたいな星のまわりに、はじめて惑星が見つかったのが、ペガスス座', '1995年のこと。それから、もう何千個も見つかってる']] },
+    { n: 'アンドロメダ座', c: 'And', s: [['アンドロメダ銀河', 10.68, 41.27]], t: [
+      ['あのあたりに、アンドロメダ銀河がある', '250万光年。人が目で見られる、いちばん遠いもののひとつだ', '光が出たころ、まだ今の人類はいなかった'],
+      ['アンドロメダ銀河は、こっちに近づいてきてるらしい', '何十億年も先に、ぶつかるかもしれないんだって。まあ、急がなくていいか']] },
+    { n: 'カシオペヤ座', c: 'Cas', s: [], t: [
+      ['Wの形は、カシオペヤ座だ', '自慢がすぎて、いすに座ったまま空を回らされてる王妃なんだって']] },
+    { n: 'ペルセウス座', c: 'Per', s: [['アルゴル', 47.04, 40.96]], t: [
+      ['アルゴルは「悪魔の頭」。3日に一度くらい、すっと暗くなる', '2つの星が回りあって、片方をかくすからなんだ'],
+      ['8月の流れ星は、ペルセウス座のほうから降ってくる', '彗星が残していった、ちりの中を地球が通るんだ']] },
+    { n: 'おうし座', c: 'Tau', s: [['すばる', 56.87, 24.1]], t: [
+      ['ごちゃっと集まってるのが、すばる', '清少納言も「星はすばる」って書いてる。千年前の人と、同じものを見てるんだな'],
+      ['すばるの星は、生まれて1億年くらい', '恐竜がいたころに生まれた、まだ若い星たちだ']] },
+    { n: '北斗七星', c: 'Plo', s: [['北極星', 37.95, 89.26]], t: [
+      ['ひしゃくの形、北斗七星だ', '水をくむ先っぽの2つを、5倍のばすと北極星に着く'],
+      ['ひしゃくの柄の、先から2番目。よく見ると、そばに小さい星がいる', '昔の兵隊は、あれが見えるかで目をためしたらしい']] },
+    { n: 'こぐま座', c: 'UMi', s: [['北極星', 37.95, 89.26]], t: [
+      ['北極星は、一晩じゅう、ほとんど動かない', '地球の軸をのばした先に、たまたまいるだけなんだけどな'],
+      ['北極星の光が出たのは、430年くらい前', '豊臣秀吉のころの光を、いま見てるわけだ']] }];
+  // 線のない、宇宙の話
+  const TALK = [
+    ['天の川は、ぼくらのいる銀河を、中から見た姿なんだ', '円盤の中にいるから、帯に見える'],
+    ['銀河には、星が1000億個より多くある', 'そんな銀河が、また数えきれないほどあるんだって'],
+    ['流れ星の正体は、砂つぶや小石くらいのちり', '高さ100キロくらいで光って、消える。それで願いごとまで聞かされるんだからな'],
+    ['赤い星は温度が低くて、青い星は高い', '焚き火も同じだ。赤いおき火より、明るい炎のほうが熱い'],
+    ['星がまたたくのは、空気がゆれてるから', '宇宙から見ると、星はじっと光ってるらしい'],
+    ['体の中の鉄は、昔、どこかの星が作ったもの', 'ぼくらも、星のかけらでできてるんだな'],
+    ['薪が燃えるのは、木がためこんだ太陽の光を、返してるようなもの', 'つまり焚き火は、小さな太陽だ'],
+    ['月は、毎年4センチ弱ずつ遠ざかってる', '爪がのびるのと、同じくらいの速さだ'],
+    ['月は、いつも同じ面をこっちに向けてる', '裏側をはじめて人が見たのは、宇宙に行ってからなんだ'],
+    ['太陽の光は、8分ちょっとかけて届く', '月の光は、1秒とちょっと。急に近所に思えるな'],
+    ['ボイジャー1号は、1977年からずっと飛びつづけてる', '光でも、丸1日くらいかかる遠さだ。まだ、ひとりで進んでる'],
+    ['宇宙が生まれて、138億年', '一晩くらい、ぼんやりしててもいいよな'],
+    ['宇宙には空気がないから、音もない', 'この波の音と、火のはぜる音は、ここだけのものだ'],
+    ['金星は、1日のほうが、1年より長いんだって', '寝坊しほうだいだな'],
+    ['土星は、水に浮くくらい軽いらしい', 'そんな大きな海が、あればの話だけど'],
+    ['中性子星って星は、スプーン1杯で何億トンもあるらしい', '薪1本で重いって言ってる場合じゃないな'],
+    ['昼間も、星はちゃんと空にいる', '太陽がまぶしくて、見えないだけなんだよな'],
+    ['目で見える星は、空ぜんぶで6000個から9000個くらい', '見えてるのは、ほんの近所の星だけなんだ'],
+    ['宇宙ステーションは、90分で地球を1周してる', '中の人は、1日に16回も日の出を見るのか'],
+    ['いま見てる星のどれかは、もう無いかもしれない', 'ってよく言うけど、目で見える星は、だいたいまだ元気らしい']];
+
+  const lineU = { uE: { value: E }, al: { value: 0 }, pr: { value: 0 }, px: { value: new THREE.Vector2(1, 1) }, w: { value: 1 } };
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { ...U, ...lineU }, vertexShader: 'attribute vec3 b,q;uniform mat3 uE;uniform vec2 px;uniform float w;varying float y,l,o,v;' + LIB + GAME.stars.VIS + `
+void main(){vec3 A=uE*position,B=uE*b;float dt=dot(A,B),len=acos(clamp(dt,-1.,1.)),g=min(.009/max(len,.001),.3);vec3 a=normalize(mix(A,B,g)),e=normalize(mix(B,A,g)),d=q.x<.5?a:e;
+mat4 m=projectionMatrix*viewMatrix;vec4 p=m*vec4(cameraPosition+a*2880.,1.),r=m*vec4(cameraPosition+e*2880.,1.);if(p.w<1.&&r.w<1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+if(p.w<1.)p=mix(r,p,(r.w-1.)/(r.w-p.w));else if(r.w<1.)r=mix(p,r,(p.w-1.)/(p.w-r.w));vec2 s=normalize((r.xy/r.w-p.xy/p.w)*px+1e-5),n=vec2(-s.y,s.x);vec4 c=q.x<.5?p:r;c.xy+=n*q.y*w*2./px*c.w;gl_Position=c;y=q.y;l=q.x;o=q.z;v=(.3+.7*clr(d))*smoothstep(.01,.08,d.y);}`,
+    fragmentShader: 'uniform float al,pr;varying float y,l,o,v;void main(){float k=smoothstep(o+l*.12,o+l*.12+.05,pr);gl_FragColor=vec4(vec3(.3,.52,.9)*exp(-y*y*3.)*al*k*v*.62,1.);}' });
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.frustumCulled = false; mesh.renderOrder = 6; mesh.visible = false; scene.add(mesh);
+  const build = c => { const pos = [], b = [], q = [], id = [], segs = []; for (const l of CON[c]) for (let i = 1; i < l.length; i++) segs.push([eq(l[i - 1]), eq(l[i])]); segs.forEach(([p, r], i) => { const o = i / segs.length * .82, n = pos.length / 3; for (const [x, y] of [[0, -1], [0, 1], [1, -1], [1, 1]]) { pos.push(p.x, p.y, p.z); b.push(r.x, r.y, r.z); q.push(x, y, o); } id.push(n, n + 1, n + 2, n + 2, n + 1, n + 3); }); mesh.geometry.dispose(); const g = mesh.geometry = new THREE.BufferGeometry(); for (const [k, a] of [['position', pos], ['b', b], ['q', q]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); g.setIndex(id); };
+
+  // 名前の札
+  const box = document.createElement('div'); box.id = 'sky-n'; box.setAttribute('aria-hidden', 'true'); const txt = document.createElement('div'); txt.id = 'sky-t'; document.body.append(box, txt);
+  const v = new V3(), world = e => v.copy(e).applyMatrix3(E), scr = e => { const y = world(e).y; v.multiplyScalar(1000).add(cam.position).project(cam); return { x: (v.x * .5 + .5) * innerWidth, y: (.5 - v.y * .5) * innerHeight, ok: v.z < 1 && y > .03, up: y }; };
+  for (const s of SKY) { s.p = CON[s.c].flat().map(eq); s.m = s.p.reduce((a, p) => a.add(p), new V3()).normalize(); s.l = s.s.map(([n, a, d]) => [n, eq([a, d])]); s.bag = []; }
+  const low = s => Math.min(...s.p.map(p => world(p).y)), seen = s => { let n = 0; for (const p of s.p) { const q = scr(p); if (q.ok && q.x > 0 && q.x < innerWidth && q.y > 0 && q.y < innerHeight * .92) n++; } return n / s.p.length; };
+  const draw = s => { if (!s.bag.length) s.bag = [...(s.t || TALK).keys()].sort(() => Math.random() - .5); return (s.t || TALK)[s.bag.pop()]; }, ALL = { bag: [] };
+  let on = true, cur = null, lines = [], li = 0, lt = 0, wait = 14, al = 0, age = 0, last = [], shown = false; try { on = localStorage.getItem('umi-sky') !== '0'; } catch { }
+  const say = (s, t) => { if (GAME.fire?.on) GAME.fire.say(s, t); else { txt.textContent = s; txt.classList.add('on'); shown = true; } }, hush = () => { if (shown) { txt.classList.remove('on'); shown = false; } };
+  const begin = s => { cur = s; lines = draw(s || ALL); li = 0; lt = s ? 1.6 : 0; if (s) { age = 0; last.unshift(s); last.length = Math.min(last.length, 3); build(s.c); box.innerHTML = ''; s.el = [s.n, ...s.l.map(l => l[0])].map((n, i) => { const e = document.createElement('span'); e.textContent = n; if (!i) e.className = 'big'; box.append(e); return e; }); } };
+  const end = () => { lines = []; wait = 28 + Math.random() * 40; hush(); };
+  const ok = () => on && U.star.value > .7 && !GAME.sea?.under && !document.body.classList.contains('clean');
+  // 自動カメラが見上げる先を選ぶ（海のほうの、ほどよい高さの星座）
+  GAME.stars.aim = () => { if (!ok() || (lines.length && !cur)) end(); if (!ok()) return null; if (!(cur && lines.length)) { const c = SKY.filter(s => !last.includes(s) && low(s) > .1 && world(s.m).y < .9 && v.z < .25 * Math.hypot(v.x, v.z)); if (!c.length) return null; begin(c[Math.random() * c.length | 0]); lt = 5; age = -4; } return world(cur.m).clone(); };
+  GAME.stars.tell = c => begin(c ? SKY.find(s => s.c === c) : null);
+  GAME.stars.talk = dt => {
+    const f = GAME.fire, good = ok(), free = !f?.on || f.quiet;
+    if (!good && (lines.length || al > 0)) { lines = []; hush(); }
+    if (lines.length) { if ((lt -= dt) <= 0) { if (li >= lines.length) end(); else if (free || lt < -12) { const s = lines[li++], t = 3.2 + s.length * .115; say(s, t); lt = t + .9; if (li > 1 && !f?.on) { txt.classList.remove('on'); void txt.offsetWidth; txt.classList.add('on'); } } } }
+    else if (good && free && (wait -= dt) < 0) { const c = SKY.filter(s => !last.includes(s) && low(s) > .06 && seen(s) > .7); begin(c.length && Math.random() < .85 ? c[Math.random() * c.length | 0] : null); }
+    const want = cur && lines.length && good; al = clamp(al + (want ? dt / 1.2 : -dt / 2.5), 0, 1); if (cur && lines.length) age += dt; mesh.visible = al > 0 && !!cur;
+    if (mesh.visible) { lineU.al.value = al; lineU.pr.value = calm ? 2 : age / 4.5; lineU.px.value.set(rtM.width, rtM.height); lineU.w.value = Math.max(1, rtM.height / 520);
+      let x0 = 1e9, x1 = -1e9, y1 = -1e9, ys = 0, n = 0; for (const p of cur.p) { const q = scr(p); if (!q.ok) continue; n++; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
+      const vis = al * clamp((age - 2) / 1.5, 0, 1), put = (e, x, y, k) => { e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; e.style.opacity = k.toFixed(2); };
+      const c = scr(cur.m), big = cur.el[0], w = big.offsetWidth / 2; put(big, clamp((x0 + x1) / 2, w + 8, innerWidth - w - 8) - w, Math.min(y1 + 14, innerHeight * .8), n && c.ok && x1 > 0 && x0 < innerWidth ? vis : 0);
+      cur.l.forEach(([, p], i) => { const q = scr(p), e = cur.el[i + 1]; put(e, q.x + 11, q.y - 10, q.ok && q.x > 0 && q.x < innerWidth - 20 && q.y > 0 ? vis * .9 : 0); }); }
+    box.style.display = mesh.visible ? '' : 'none';
+  };
+  const b = $('skyb'), lab = () => { b.textContent = '星の話：' + (on ? 'オン' : 'オフ'); b.setAttribute('aria-pressed', on); }; lab(); b.onclick = () => { on = !on; try { localStorage.setItem('umi-sky', on ? '1' : '0'); } catch { } lab(); b.blur(); };
 }
