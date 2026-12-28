@@ -29,5 +29,6 @@ h1{white-space:nowrap}
 
 #set{max-height:calc(100dvh - 150px);overflow-y:auto}.cine #fbtn,.cine .tm,.cine .top,.cine footer .row,.cine #fst{opacity:0;pointer-events:none}#fbtn,.tm,.top,footer .row{transition:opacity .5s}.cine,.cine canvas{cursor:none!important}
 
+#got{display:none!important}
 #sky-n{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}#sky-n span{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:700;color:#d6e6ff;text-shadow:0 0 6px #001,0 1px 3px #001;opacity:0}#sky-n .big{font-size:19px;letter-spacing:.14em;color:#fff}
 #sky-t{position:fixed;left:50%;bottom:11%;transform:translateX(-50%);width:max-content;max-width:min(84vw,720px);text-align:center;font-size:19px;font-weight:700;line-height:1.6;text-shadow:0 1px 8px #000,0 0 2px #000;opacity:0;transition:opacity .6s;pointer-events:none;z-index:1}#sky-t.on{opacity:1}.touching #sky-t{bottom:auto;top:15%}@media(max-width:640px){#sky-t{font-size:16px}#sky-n .big{font-size:16px}#sky-n span{font-size:12px}}
