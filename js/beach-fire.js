@@ -354,7 +354,7 @@ vec3 c=mix(vec3(.93,.9,.85),vec3(.86,.6,.27),smoothstep(.15,.8,k));c=mix(c,vec3(
   let on = false, th = 0, vh = .74, vd = 1.42, turn = 0, sel = 'thin', lastAdd = -9, idle = 0, msgT = 0, msg = '', blowV = 0, dropT = 0; const $f = $('fire');
   const say = (s, t = 5) => { if (msg !== s) { msg = s; $('fsay').textContent = s; } msgT = t; };
   // なにげない独り言は、ひとつ言ったらしばらく黙る。星の話のあいだも口をはさまない
-  let ambT = 60, ambL = ''; const amb = (s, t) => { const n = U.uT.value; if (n < ambT || msgT > -4 || held || GAME.stars?.busy || s === ambL) return; ambL = s; ambT = n + RR(100, 200); say(s, t); };
+  let ambT = 60, ambL = ''; const amb = (s, t) => { const n = U.uT.value; if (n < ambT || msgT > -4 || held || GAME.stars?.busy || s === ambL) return; ambL = s; ambT = n + RR(150, 280) * (GAME.fire.cine ? 1.6 : 1); say(s, t); };
   const burning = () => sim.P > .4 || sim.start > 0, live = () => Math.ceil(sim.logs.reduce((a, g) => a + (left(g) < .2 ? 0 : g.half ? .5 : 1), 0) - .01);
   // 次にくべる薪は、火のそばに置いて乾かしてある。待つほど水分が抜ける
   // 薪置き場（しめった太い薪）と、火のまわりに置いて乾かしている薪
@@ -503,15 +503,21 @@ gl_FragColor=vec4(v,v,v,1.);}` }); U.fSh.value = shRT.texture;
   let wmx = 0, wmy = 0; addEventListener('pointermove', e => { if (Math.abs(e.clientX - wmx) + Math.abs(e.clientY - wmy) > 3) { wmx = e.clientX; wmy = e.clientY; wake(e); } }, true); for (const n of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(n, wake, { capture: true, passive: false });
   // [長さ, 画角, u(0..1) と始まりの向き → カメラの位置, 見る点]（たき火が原点。海は -z のほう）
   let ciD = null; const SEE = [
-    [17, 40, (u, a) => { const q = a + u * .55; return [[Math.sin(q) * (1.05 - u * .15), .2 + u * .05, Math.cos(q) * (1.05 - u * .15)], [0, .13, 0]]; }],
-    [18, 46, u => [[-.55 + u * .5, .62 + u * .1, 2.25 - u * .25], [.1 + u * .1, .34 + u * .12, -1.2]]],
-    [16, 30, (u, a) => { const q = a + 2.2 - u * .4; return [[Math.sin(q) * .95, .42 - u * .08, Math.cos(q) * .95], [0, .07 + u * .04, 0]]; }],
-    [18, 50, u => [[.75 - u * .3, .3, 1.35], [-.1, (.24 + ss(.2, 1, u) * .72), -1.1]]],
-    [18, 52, u => [[-1.9 + u * .7, 1.02 - u * .12, 2.9 - u * .3], [.5 + u * .5, .55, -3]]],
-    [16, 34, (u, a) => { const q = a - .9 + u * .35; return [[Math.sin(q) * .5, 1.25 - u * .15, Math.cos(q) * .5], [0, .05, 0]]; }],
-    [90, 62, u => { const d = ciD, s = u * 90, k = ss(.6, 9, s), sz = d ? Math.atan2(d.x, -d.z) : .65, se = d ? clamp(Math.asin(d.y), .3, 1.2) : .84, az = .05 + (sz - .05) * k + (u - .15) * .25 * k, el = .02 + (se - .02) * k, p = [-.75 + u * .5, .3, 1.75]; return [p, [p[0] + Math.sin(az) * Math.cos(el) * 3, p[1] + Math.sin(el) * 3, p[2] - Math.cos(az) * Math.cos(el) * 3]]; }, 1]];
+    [30, 40, (u, a) => { const q = a + u * .6; return [[Math.sin(q) * (1.08 - u * .16), .22 + u * .06, Math.cos(q) * (1.08 - u * .16)], [0, .14, 0]]; }],
+    [32, 44, u => [[-.5 + u * .55, .6 + u * .06, 2.15 - u * .35], [0, .27, 0]]],
+    [28, 28, (u, a) => { const q = a + 2.2 - u * .35; return [[Math.sin(q) * .95, .42 - u * .1, Math.cos(q) * .95], [0, .06 + u * .04, 0]]; }],
+    [32, 42, u => [[.8 - u * .35, .3 + u * .06, 1.5 - u * .1], [0, .2 + u * .06, 0]]],
+    [30, 48, u => [[-1.2 + u * .45, .98 - u * .12, 1.75 - u * .2], [0, .3, -.1]]],
+    [26, 34, (u, a) => { const q = a - .9 + u * .35; return [[Math.sin(q) * .5, 1.25 - u * .2, Math.cos(q) * .5], [0, .05, 0]]; }],
+    [90, 62, u => { const d = ciD, s = u * 90, k = ss(.6, 9, s), sz = d ? Math.atan2(d.x, -d.z) : .65, se = d ? clamp(Math.asin(d.y), .3, 1.2) : .84, az = .05 + (sz - .05) * k + (u - .15) * .25 * k, el = .02 + (se - .02) * k, p = [-.75 + u * .5, .3, 1.75]; return [p, [p[0] + Math.sin(az) * Math.cos(el) * 3, p[1] + Math.sin(el) * 3, p[2] - Math.cos(az) * Math.cos(el) * 3]]; }, 1],
+    [34, 40, u => { const d = 2.1 - 1.2 * ss(0, 1, u); return [[.22 * d, .34 + .12 * u, d], [0, .2 - .06 * u, 0]]; }],
+    [26, 38, (u, a) => { const q = a + 1 + u * .3; return [[Math.sin(q) * .98, .12, Math.cos(q) * .98], [0, .22 + .12 * u, 0]]; }],
+    // 話のない星空。たき火から、ゆっくり見あげて、ただ眺める
+    [44, 60, (u, a) => { const k = ss(.03, .3, u), az = .05 + (S9(a) - .05) * k + (u - .3) * .16 * k, el = .02 + (.62 + .28 * Math.sin(a * 3) ** 2) * k, p = [-.6 + u * .3, .3, 1.75]; return [p, [p[0] + Math.sin(az) * Math.cos(el) * 3, p[1] + Math.sin(el) * 3, p[2] - Math.cos(az) * Math.cos(el) * 3]]; }]];
+  const S9 = a => (a / TAU - .5) * 3.4; let ciQ = 0; // 見あげる向き：海のほうを中心に、左右へ
+  let ciSky = 0; // 前に星を見あげた時刻
   const cine = dt => { const menu = !$('set').hidden || !$('day').hidden, I = Input, busy = held || mOn || menu || hold || I.rise || Math.hypot(I.x, I.y) > .15 || Math.abs(I.camX) + Math.abs(I.camY) > .002 || !ciUse; if (busy) { if (ciOn) ciEnd(); ciT = 0; return false; } ciT += dt; if (ciT < CI_WAIT) { if (ciT > CI_WAIT - .7) outM.uniforms.fade.value = Math.min(outM.uniforms.fade.value, Math.max(.001, (CI_WAIT - ciT) / .7)); return false; }
-    if (!ciOn) { ciOn = true; document.body.classList.add('cine'); ciN = -1; ciS = 1e9; } let S = SEE[Math.max(0, ciN)]; if (ciS >= S[0]) { const o = ciN; const nt = M.star[0] > .6; if (o < 0) ciN = Math.random() < .5 ? 0 : 1; else if (nt && o !== 6 && Math.random() < .42) ciN = 6; else do ciN = Math.random() * 6 | 0; while (ciN === o); S = SEE[ciN]; ciS = 0; ciE = Math.random() * TAU; ciD = ciN === 6 ? GAME.stars?.aim?.() : null; }
+    if (!ciOn) { ciOn = true; document.body.classList.add('cine'); ciN = -1; ciS = 1e9; } let S = SEE[Math.max(0, ciN)]; if (ciS >= S[0]) { const o = ciN; const nt = M.star[0] > .6; if (o < 0) { ciN = Math.random() < .5 ? 0 : 1; ciSky = Math.max(ciSky, U.uT.value - 180); ciQ = U.uT.value - 60; } else if (nt && o !== 6 && o !== 9 && U.uT.value - ciSky > 480) { ciN = 6; ciSky = U.uT.value; } else if (nt && o !== 6 && o !== 9 && U.uT.value - ciQ > 170 && Math.random() < .6) { ciN = 9; ciQ = U.uT.value; } else do ciN = Math.random() * 9 | 0; while (ciN === o || ciN === 6); S = SEE[ciN]; ciS = 0; ciE = Math.random() * TAU; ciD = ciN === 6 ? GAME.stars?.aim?.() : null; }
     ciS += dt; if (ciN === 6 && ciS > 24 && !GAME.stars?.hold) ciS = Math.max(ciS, S[0] - 1.1); /* 話と余韻が終わるまで、星を見ている */ const u = calm ? .4 : clamp(ciS / S[0], 0, 1), [p, q] = S[2](u, ciE), by = Math.max(0, bedJ(F.x + p[0], F.z + p[2]) - F.y); let y = Math.max(p[1], by + .14); for (const [dx, dz, l, ry] of GAME.benches || []) { const c = Math.cos(ry), n = -Math.sin(ry), ex = p[0] - dx, ez = p[2] - dz, t = clamp(ex * c + ez * n, -l / 2, l / 2); if (Math.hypot(ex - c * t, ez - n * t) < .42) y = Math.max(y, by + .55); }
     cam.position.set(F.x + p[0], F.y + y, F.z + p[2]); cam.lookAt(F.x + q[0], F.y + q[1], F.z + q[2]); const f = S[1] * (ciBase() / 52); if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } outM.uniforms.fade.value = Math.max(.001, Math.min(ss(0, 1.1, ciS), ss(S[0], S[0] - 1.1, ciS))); P.y = cam.position.y; return true; };
 
