@@ -171,7 +171,7 @@ if(p.w<1.)p=mix(r,p,(r.w-1.)/(r.w-p.w));else if(r.w<1.)r=mix(p,r,(p.w-1.)/(p.w-r
   const end = () => { lines = []; wait = 28 + Math.random() * 40; hush(); };
   const ok = () => on && U.star.value > .7 && !GAME.sea?.under && !document.body.classList.contains('clean');
   // 自動カメラが見上げる先を選ぶ（海のほうの、ほどよい高さの星座）
-  GAME.stars.aim = () => { if (!ok() || (lines.length && !cur)) end(); if (!ok()) return null; if (!(cur && lines.length)) { const c = SKY.filter(s => !last.includes(s) && low(s) > .1 && world(s.m).y < .9 && v.z < .25 * Math.hypot(v.x, v.z)); if (!c.length) return null; begin(c[Math.random() * c.length | 0]); lt = 5; age = -4; } return world(cur.m).clone(); };
+  GAME.stars.aim = () => { if (!ok() || (lines.length && !cur)) end(); if (!ok()) return null; if (!(cur && lines.length)) { const c = SKY.filter(s => !last.includes(s) && low(s) > .1 && world(s.m).y < .9 && v.z < -.12 * Math.hypot(v.x, v.z)); if (!c.length) return null; begin(c[Math.random() * c.length | 0]); lt = 5; age = -4; } return world(cur.m).clone(); };
   GAME.stars.tell = c => begin(c ? SKY.find(s => s.c === c) : null);
   GAME.stars.talk = dt => {
     const f = GAME.fire, good = ok(), free = !f?.on || f.quiet;
@@ -180,9 +180,9 @@ if(p.w<1.)p=mix(r,p,(r.w-1.)/(r.w-p.w));else if(r.w<1.)r=mix(p,r,(p.w-1.)/(p.w-r
     else if (good && free && (wait -= dt) < 0) { const c = SKY.filter(s => !last.includes(s) && low(s) > .06 && seen(s) > .7); begin(c.length && Math.random() < .85 ? c[Math.random() * c.length | 0] : null); }
     const want = cur && lines.length && good; al = clamp(al + (want ? dt / 1.2 : -dt / 2.5), 0, 1); if (cur && lines.length) age += dt; mesh.visible = al > 0 && !!cur;
     if (mesh.visible) { lineU.al.value = al; lineU.pr.value = calm ? 2 : age / 4.5; lineU.px.value.set(rtM.width, rtM.height); lineU.w.value = Math.max(1, rtM.height / 520);
-      let x0 = 1e9, x1 = -1e9, y1 = -1e9, ys = 0, n = 0; for (const p of cur.p) { const q = scr(p); if (!q.ok) continue; n++; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, n = 0; for (const p of cur.p) { const q = scr(p); if (!q.ok) continue; n++; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
       const vis = al * clamp((age - 2) / 1.5, 0, 1), put = (e, x, y, k) => { e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; e.style.opacity = k.toFixed(2); };
-      const c = scr(cur.m), big = cur.el[0], w = big.offsetWidth / 2; put(big, clamp((x0 + x1) / 2, w + 8, innerWidth - w - 8) - w, Math.min(y1 + 14, innerHeight * .8), n && c.ok && x1 > 0 && x0 < innerWidth ? vis : 0);
+      const c = scr(cur.m), big = cur.el[0], w = big.offsetWidth / 2, tb = (f?.on ? $('fsay') : txt).getBoundingClientRect(); let ny = y1 + 14; if (ny + 34 > (tb.height ? tb.top : innerHeight * .8)) ny = Math.max(70, y0 - 40); put(big, clamp((x0 + x1) / 2, w + 8, innerWidth - w - 8) - w, ny, n && c.ok && x1 > 0 && x0 < innerWidth ? vis : 0);
       cur.l.forEach(([, p], i) => { const q = scr(p), e = cur.el[i + 1]; put(e, q.x + 11, q.y - 10, q.ok && q.x > 0 && q.x < innerWidth - 20 && q.y > 0 ? vis * .9 : 0); }); }
     box.style.display = mesh.visible ? '' : 'none';
   };
