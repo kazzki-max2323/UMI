@@ -51,13 +51,25 @@ vec2 q=floor(u*vec2(1536.,384.));float h=hh(q);c*=.82+.36*hh(q+7.);c+=vec3(.85,.
   let drawn = false;
 
   // ---- 流れ星 ----
-  const mg = new THREE.PlaneGeometry(1, 1, 24, 1), mU = { ...U, a: { value: new V3(0, 1, 0) }, b: { value: new V3(0, 1, 0) }, t: { value: 2 }, w: { value: .002 }, I: { value: 1 }, len: { value: .5 } }, met = new THREE.Mesh(mg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: mU, vertexShader: 'uniform vec3 a,b;uniform float t,w,I,len;varying float x,y,v;' + LIB + VIS + 'void main(){x=position.x+.5;y=position.y*2.;float s=clamp(t-(1.-x)*len,0.,1.);vec3 d=normalize(mix(a,b,s)),n=normalize(cross(d,b-a));v=clr(d)*I*smoothstep(0.,.12,t)*smoothstep(1.+len,.75,t)*smoothstep(.02,.16,d.y);d+=n*y*w*(.15+.85*x);gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+d*2850.,1.);}', fragmentShader: 'varying float x,y,v;void main(){float s=pow(x,2.6)*exp(-y*y*4.)+smoothstep(.9,1.,x)*exp(-y*y*9.)*1.6;gl_FragColor=vec4(mix(vec3(.4,.75,1.),vec3(1.,.97,.9),pow(x,3.))*s*v,1.);}' })); met.frustumCulled = false; met.renderOrder = 7; met.visible = false; scene.add(met);
-  let next = 9, dur = 1; const rr = (a, b) => a + Math.random() * (b - a), fall = big => { const e = cam.matrixWorld.elements, yaw = Math.atan2(-e[8], e[10]), az = yaw + rr(-.6, .6), el = rr(.32, .95), at = (az, el) => new V3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)), s = rr(.16, .34) * (big ? 1.5 : 1), q = rr(-1.2, 1.2); mU.a.value.copy(at(az, el)); mU.b.value.copy(at(az + Math.sin(q) * s / Math.cos(el), Math.max(.08, el - Math.cos(q) * s))); mU.t.value = 0; mU.w.value = big ? .0034 : rr(.0016, .0023); mU.I.value = big ? 9 : rr(2.2, 4.2); mU.len.value = rr(.45, .7); dur = big ? rr(1, 1.5) : rr(.45, .8); met.visible = true;
-    const v = mU.a.value.clone().lerp(mU.b.value, .6).normalize().multiplyScalar(1000).add(cam.position).project(cam); if (v.z < 1 && Math.abs(v.x) < .92 && Math.abs(v.y) < .92 && (big || Math.random() < .6)) setTimeout(() => { const L = big ? ['うわ、大きい！ いまの見た？', 'すごい流れ星だ…！'] : ['あ、流れ星', '流れ星だ。願いごと、まにあわなかったな', 'いま、流れた']; const s = L[Math.random() * L.length | 0]; GAME.fire?.on ? GAME.fire.say(s, 4.5) : GAME.auto || GAME.life?.say(s); }, 500); };
+  // 太さは画面の点の数で決める（粗い表示でも消えない）。頭が走りぬけたあと、うすい尾がその場に残って消える
+  const mg = new THREE.PlaneGeometry(1, 1, 40, 1), mU = { a: { value: new V3(0, 1, 0) }, b: { value: new V3(0, 1, 0) }, t: { value: 9 }, I: { value: 1 }, w: { value: 2 }, px: { value: new THREE.Vector2(1, 1) }, hue: { value: 0 } }, met = new THREE.Mesh(mg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { ...U, ...mU }, vertexShader: 'uniform vec3 a,b;uniform float t,w;uniform vec2 px;varying float x,y,v;' + LIB + VIS + `void main(){x=position.x+.5;y=position.y*2.;float h=min(t,1.);vec3 d=normalize(mix(a,b,h*x)),e=normalize(mix(a,b,h*x+.02));v=clr(d)*smoothstep(.02,.16,d.y);mat4 m=projectionMatrix*viewMatrix;vec4 p=m*vec4(cameraPosition+d*2850.,1.),r=m*vec4(cameraPosition+e*2850.,1.);if(p.w<1.||r.w<1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+vec2 s=normalize((r.xy/r.w-p.xy/p.w)*px+1e-6);p.xy+=vec2(-s.y,s.x)*y*w*2./px*p.w;gl_Position=p;}`, fragmentShader: `uniform float t,I,hue;varying float x,y,v;void main(){float h=min(t,1.),back=(1.-x)*h;
+float head=smoothstep(0.,.15,t)*(1.-smoothstep(.72,1.05,t)),flare=1.+1.2*exp(-pow((t-.68)/.1,2.));
+float tail=exp(-back*7.),glow=exp(-back*70.)*smoothstep(0.,.02,1.-x+.012);
+float line=exp(-y*y*mix(9.,4.,exp(-back*30.)));
+float age=max(t-x*h,0.),wake=.2*exp(-age*2.2)*smoothstep(0.,.35,x*h)*(1.-smoothstep(.85,1.,x*h));
+vec3 c=mix(mix(vec3(.35,.95,.75),vec3(.5,.7,1.),hue),vec3(1.,.97,.9),exp(-back*22.));
+gl_FragColor=vec4(c*line*v*I*(head*flare*(tail*.55+glow*1.6)+wake),1.);}` })); met.frustumCulled = false; met.renderOrder = 7; met.visible = false; scene.add(met);
+  // 1晩の流れ星は、だいたい同じ所（放射点）から四方へ流れる
+  const RAD = dirE(48, 58); let next = 12, dur = 1; const rr = (a, b) => a + Math.random() * (b - a), onScr = d => { const v = d.clone().multiplyScalar(1000).add(cam.position).project(cam); return v.z < 1 && Math.abs(v.x) < .9 && v.y > -.6 && v.y < .92; };
+  const fall = big => { const e = cam.matrixWorld.elements, yaw = Math.atan2(-e[8], e[10]), at = (az, el) => new V3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)), rad = RAD.clone().applyMatrix3(E); let a, b;
+    for (let i = 0; i < 12; i++) { a = at(yaw + rr(-.62, .62), rr(.3, 1)); const o = a.clone().sub(rad.clone().multiplyScalar(a.dot(rad))).normalize(); if (o.y > -.15) o.y = -.15 - .5 * Math.random(); b = a.clone().addScaledVector(o.normalize(), rr(.16, .32) * (big ? 1.5 : 1)).normalize(); if (b.y > .06 && onScr(a) && onScr(b)) break; }
+    mU.a.value.copy(a); mU.b.value.copy(b); mU.t.value = 0; mU.I.value = big ? 3 : rr(1, 1.8); mU.w.value = (big ? 2 : 1.45) * Math.max(1, rtM.height / 520); mU.hue.value = Math.random(); dur = big ? rr(.8, 1.1) : rr(.38, .65); met.visible = true;
+    if (onScr(a) && onScr(b) && (big || Math.random() < .15)) setTimeout(() => { const L = big ? ['うわ、大きい！ いまの見た？', 'すごい流れ星だ…！'] : ['あ、流れ星', '流れ星だ。願いごと、まにあわなかったな', 'いま、流れた']; const s = L[Math.random() * L.length | 0]; GAME.fire?.on ? GAME.fire.say(s, 4.5) : GAME.auto || GAME.life?.say(s); }, 900); };
   GAME.stars = { fall, mw, E, VIS, mesh: stars, update(dt) {
     const s = U.star.value; stars.visible = s > .01 && !(GAME.sea?.under); if (!drawn && U.n3.value) { drawn = true; pass(mwM, mw); }
     const t = (DAY.h * 15 - 60) * Math.PI / 180, f = 38 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), cf = Math.cos(f), sf = Math.sin(f); E.set(q, -c, 0, cf * c, cf * q, sf, -sf * c, -sf * q, cf); G.copy(E).transpose().premultiply(GAL); uni.sc.value = clamp(rtM.height / 760, .5, 2.2); GAME.stars.talk?.(dt);
-    if (met.visible) { mU.t.value += dt / dur; if (mU.t.value > 1 + mU.len.value) met.visible = false; } else if (s > .6 && !calm && (next -= dt) < 0) { next = rr(14, 48); fall(Math.random() < .1); }
+    if (met.visible) { mU.t.value += mU.t.value < 1 ? Math.min(dt, .05) / dur : dt * 1.1; mU.px.value.set(rtM.width, rtM.height); if (mU.t.value > 3) met.visible = false; } else if (s > .6 && !calm && (next -= dt) < 0) { next = rr(20, 65); fall(Math.random() < .12); }
   } };
 }
 // 星座の線（d3-celestial の constellations.lines.json から）
@@ -167,10 +179,11 @@ if(p.w<1.)p=mix(r,p,(r.w-1.)/(r.w-p.w));else if(r.w<1.)r=mix(p,r,(p.w-1.)/(p.w-r
   const draw = s => { if (!s.bag.length) s.bag = [...(s.t || TALK).keys()].sort(() => Math.random() - .5); return (s.t || TALK)[s.bag.pop()]; }, ALL = { bag: [] };
   let on = true, cur = null, lines = [], li = 0, lt = 0, wait = 14, al = 0, age = 0, last = [], shown = false; try { on = localStorage.getItem('umi-sky') !== '0'; } catch { }
   const say = (s, t) => { if (GAME.fire?.on) GAME.fire.say(s, t); else { txt.textContent = s; txt.classList.add('on'); shown = true; } }, hush = () => { if (shown) { txt.classList.remove('on'); shown = false; } };
-  const begin = s => { cur = s; lines = draw(s || ALL); li = 0; lt = s ? 1.6 : 0; if (s) { age = 0; last.unshift(s); last.length = Math.min(last.length, 3); build(s.c); box.innerHTML = ''; s.el = [s.n, ...s.l.map(l => l[0])].map((n, i) => { const e = document.createElement('span'); e.textContent = n; if (!i) e.className = 'big'; box.append(e); return e; }); } };
-  const end = () => { lines = []; wait = 28 + Math.random() * 40; hush(); };
+  const begin = s => { cur = s; lines = draw(s || ALL); li = 0; lt = s ? 1.6 : 0; if (s) { age = 0; last.unshift(s); last.length = Math.min(last.length, 6); build(s.c); box.innerHTML = ''; s.el = [s.n, ...s.l.map(l => l[0])].map((n, i) => { const e = document.createElement('span'); e.textContent = n; if (!i) e.className = 'big'; box.append(e); return e; }); } };
+  const end = () => { lines = []; wait = 40 + Math.random() * 50; hush(); };
   const ok = () => on && U.star.value > .7 && !GAME.sea?.under && !document.body.classList.contains('clean');
   // 自動カメラが見上げる先を選ぶ（海のほうの、ほどよい高さの星座）
+  Object.defineProperty(GAME.stars, 'busy', { get: () => lines.length > 0 });
   GAME.stars.aim = () => { if (!ok() || (lines.length && !cur)) end(); if (!ok()) return null; if (!(cur && lines.length)) { const c = SKY.filter(s => !last.includes(s) && low(s) > .1 && world(s.m).y < .9 && v.z < -.12 * Math.hypot(v.x, v.z)); if (!c.length) return null; begin(c[Math.random() * c.length | 0]); lt = 5; age = -4; } return world(cur.m).clone(); };
   GAME.stars.tell = c => begin(c ? SKY.find(s => s.c === c) : null);
   GAME.stars.talk = dt => {
