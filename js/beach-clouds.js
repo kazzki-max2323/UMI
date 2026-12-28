@@ -28,7 +28,7 @@ void main(){vec3 p=vec3(u,z);float a=.5+.75*(pe(p,4)*.55+pe(p,8)*.28+pe(p,16)*.1
   const K = (S, V, M, X, B, dark, ray) => ({ S: [.95, ...S], V, M: [M[0], .9, 2.2, M[1]], X: [X[0], X[1], .05, X[2]], B, dark, ray });
   const wata = K([.46, .7, 1.7], [.38, .75, 5.5, 26], [.08, .5], [2.6, .84, .95], 0, 0, .35), une = K([.56, .8, 1.0], [.4, .6, 5, 22], [1, .4], [3, .86, 1.05], 0, .1, .8), nan = K([.4, .69, 3.5], [.24, .95, 6, 26], [0, .45], [2.4, .8, .95], 0, .05, .5), tower = K([.43, .69, 4.4], [.22, 1.05, 6, 26], [0, .45], [3.4, .8, .9], 0, .05, .3), yoru = K([.57, .84, 1.4], [.36, .7, 5.5, 26], [.03, .16], [2.6, .84, .95], 0, 0, .2), atsui = K([.37, .64, 2.4], [.3, .66, 6.5, 32], [.16, .3], [1, .78, 1.0], .34, .5, 1.6);
   const PLAN = [[0, yoru], [2.3, yoru], [3.8, une], [5.4, une], [7.5, wata], [10.5, nan], [13, nan], [15.3, tower], [18, atsui], [19.6, atsui], [21.2, yoru], [24, yoru]];
-  const spec = h => { if (sel !== null) return KIND[sel]; h = (h % 24 + 24) % 24; let i = 0; while (PLAN[i + 1][0] < h) i++; const [a, A] = PLAN[i], [b, Q] = PLAN[i + 1], k = ss(a, b, h), o = {}; for (const n of ['S', 'V', 'M', 'X']) o[n] = A[n].map((v, j) => lerp(v, Q[n][j], k)); for (const n of ['B', 'dark', 'ray']) o[n] = lerp(A[n], Q[n], k); return o; };
+  const spec = h => { if (sel !== null) return KIND[sel]; h = SEASON.cn(h); let i = 0; while (PLAN[i + 1][0] < h) i++; const [a, A] = PLAN[i], [b, Q] = PLAN[i + 1], k = ss(a, b, h), o = {}; for (const n of ['S', 'V', 'M', 'X']) o[n] = A[n].map((v, j) => lerp(v, Q[n][j], k)); for (const n of ['B', 'dark', 'ray']) o[n] = lerp(A[n], Q[n], k); return o; };
   const HPS = 24 / DAY_SEC, soon = s => DAY.h + (DAY.run ? s * HPS : 0);
 
   // ---- 空の絵 ----
@@ -89,12 +89,12 @@ void main(){vec4 q=vec4(0.);for(int j=0;j<5;j++)for(int i=0;i<3;i++){vec2 p=u+ve
   const aim = (t, ahead = 0) => { const L = lightAt(soon(ahead)), el = Math.max(L.el, -.06), az = L.az; const q = bakeM.uniforms; q.dir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); const k = spec(soon(ahead)); for (const n of ['S', 'V', 'M', 'X']) q[n].value.set(...k[n]); q.B.value = k.B || 0; q.T.value = t; };
   const show = () => { const t = U.uT.value; U.cA.value = rt[old].texture; U.cB.value = rt[cur].texture; U.cK.value.set(old === cur ? 1 : ss(0, 1, (t - sT) / sL), t - rt[old].t, t - rt[cur].t); if (first || !(tick++ % 4)) pass(reflM, refl); if (first || tick % 4 === 2) pass(raysM, rays); // ゆっくり動くので、4コマに1回で足りる
     const k = spec(DAY.h); U.cX.value.lerp(new V3(k.ray, (k.dark ?? k.X[2]) * (.2 + .8 * ss(.08, .55, DAY.el)), 0), first ? 1 : .03); first = false; key.intensity = Math.max(...M.sun) * .95 * (1 - .5 * U.cX.value.y); };
-  let bM = 26; const start = (len, most = hq ? 18 : 15) => { bM = most; const t = U.uT.value; hh = coarse ? H * 3 / 4 : hq ? H * 3 / 4 : H * 5 / 8; if (rt[wip].height !== hh) rt[wip].setSize(hh * 4, hh); key2 = sel; hB = DAY.h; aim(t + len * 2, len * 2); rt[wip].t = t + len * 2; bT = t; bL = len; row = 0; }; // 描きおわるまでの長さ
+  let bM = 26; const start = (len, most = hq ? 18 : 15) => { bM = most; const t = U.uT.value; hh = coarse ? H * 3 / 4 : hq ? H * 3 / 4 : H * 5 / 8; if (rt[wip].height !== hh) rt[wip].setSize(hh * 4, hh); key2 = sel; hB = SEASON.cn(DAY.h); aim(t + len * 2, len * 2); rt[wip].t = t + len * 2; bT = t; bL = len; row = 0; }; // 描きおわるまでの長さ
   const full = () => { const t = U.uT.value; aim(t); rt[0].t = t; rt[0].setSize(W / 4, H / 4); for (let y = 0; y < H / 4; y += 32) draw(rt[0], y, Math.min(H / 4, y + 32)); // 最初は4分の1の細かさですぐ見せて、すぐ後に本番の絵へ入れかえる
     old = cur = 0; wip = 1; first = true; start(8, 14); show(); };
   const label = () => { $('cloud').textContent = '雲：' + (sel === null ? 'おまかせ' : KIND[sel].n); };
   GAME.clouds = { KIND, full, label, next() { sel = sel === null ? 0 : sel + 1 < KIND.length ? sel + 1 : null; label(); }, set(i) { sel = i; label(); }, step() {
-    const t = U.uT.value; const jump = Math.abs((DAY.h - hB + 36) % 24 - 12) > 2.2; if (sel !== key2 || jump) start(8, 10); // 時間帯が変わったら、新しい光で描きなおす
+    const t = U.uT.value; const jump = Math.abs((SEASON.cn(DAY.h) - hB + 36) % 24 - 12) > 2.2; if (sel !== key2 || jump) start(8, 10); // 時間帯が変わったら、新しい光で描きなおす
     if (ft > 21 && bL < bM) bL *= 1.012; // 重い機械では、描くペースを自動で落とす
     // 急に止まった後でも、1回に描く量はおさえる
     const to = Math.min(hh, Math.ceil((t - bT) / bL * hh), row + hh / 24 | 0); draw(rt[wip], row, to); row = Math.max(row, to);

@@ -68,7 +68,7 @@ gl_FragColor=vec4(c*line*v*I*(head*flare*(tail*.55+glow*1.6)+wake),1.);}` })); m
     if (onScr(a) && onScr(b) && (big || Math.random() < .6)) setTimeout(() => { const L = big ? ['うわ、大きい！ いまの見た？', 'すごい流れ星だ…！'] : ['あ、流れ星', '流れ星だ。願いごと、まにあわなかったな', 'いま、流れた']; const s = L[Math.random() * L.length | 0]; GAME.fire?.on ? GAME.fire.say(s, 4.5) : GAME.auto || GAME.life?.say(s); }, 900); };
   GAME.stars = { E, fall, mw, E, VIS, mesh: stars, update(dt) {
     const s = U.star.value; stars.visible = s > .01 && !(GAME.sea?.under); if (!drawn && U.n3.value) { drawn = true; pass(mwM, mw); }
-    const t = (DAY.h * 15 - 30) * Math.PI / 180, f = 38 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), cf = Math.cos(f), sf = Math.sin(f); E.set(-sf * c, -sf * q, cf, cf * c, cf * q, sf, -q, c, 0); G.copy(E).transpose().premultiply(GAL); uni.sc.value = clamp(rtM.height / 760, .5, 2.2); GAME.stars.talk?.(dt);
+    const t = (DAY.h * 15 + SEASON.off) * Math.PI / 180, f = 38 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), cf = Math.cos(f), sf = Math.sin(f); E.set(-sf * c, -sf * q, cf, cf * c, cf * q, sf, -q, c, 0); G.copy(E).transpose().premultiply(GAL); uni.sc.value = clamp(rtM.height / 760, .5, 2.2); GAME.stars.talk?.(dt);
     if (met.visible) { mU.t.value += mU.t.value < 1 ? Math.min(dt, .05) / dur : dt * 1.1; mU.px.value.set(rtM.width, rtM.height); if (mU.t.value > 3) met.visible = false; } else if (s > .6 && !calm && (next -= dt) < 0) { next = rr(260, 620); fall(Math.random() < .15); }
   } };
 }
@@ -180,7 +180,7 @@ const CON = {"Sco":[[[239.71,-26.11],[240.08,-22.62],[241.36,-19.81]],[[240.08,-
       ['昔の中国では、北斗七星は、天の皇帝が乗る車だった', '空のまん中を、ぐるぐる見まわってるんだって']] },
     // ---- あとから足した星座 ----
     { n: 'オリオン座', c: 'Ors', s: [['ベテルギウス', 88.79, 7.41], ['リゲル', 78.63, -8.2]], t: [
-      ['オリオンがのぼってきた。夏の夜を、ここまで起きてたごほうびだな', '冬の星座だけど、夏の明け方には、もう東にいるんだ'],
+      ['三つ星が、まっすぐ並んでる。オリオン座だ', '冬の星座だけど、夏の明け方にも、もう東にいるんだ'],
       ['赤いベテルギウスは、年をとった巨大な星', 'いつか大爆発する。明日かもしれないし、10万年後かもしれない'],
       ['日本では、赤いベテルギウスが平家星、白いリゲルが源氏星', '旗の色なんだって。空でも向かい合ってるんだな'],
       ['三つ星の下に、ぼんやり光る所がある。オリオン大星雲だ', 'いま、あそこで星が生まれてる']] },
