@@ -26,3 +26,5 @@ h1{white-space:nowrap}
 .fire #hint,.fire #touch{display:none!important}@media(max-width:640px){#fsay{font-size:16px}#fbtn button{padding:10px 11px}}
 
 #set #bspd{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:6px;padding-top:10px;border-top:1px solid #ffffff2e}#set #bspd span{grid-column:1/-1;font-size:14px}#set #bspd button{font-size:14px;padding:10px 4px}#set #bspd button[aria-pressed=true]{background:#d65a1e;border-color:#ffb27a;color:#fff}
+
+#set{max-height:calc(100dvh - 150px);overflow-y:auto}.cine #fbtn,.cine .tm,.cine .top,.cine footer .row,.cine #fst{opacity:0;pointer-events:none}#fbtn,.tm,.top,footer .row{transition:opacity .5s}.cine,.cine canvas{cursor:none!important}
