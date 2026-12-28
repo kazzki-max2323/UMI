@@ -61,15 +61,15 @@ float age=max(t-x*h,0.),wake=.2*exp(-age*2.2)*smoothstep(0.,.35,x*h)*(1.-smooths
 vec3 c=mix(mix(vec3(.35,.95,.75),vec3(.5,.7,1.),hue),vec3(1.,.97,.9),exp(-back*22.));
 gl_FragColor=vec4(c*line*v*I*(head*flare*(tail*.55+glow*1.6)+wake),1.);}` })); met.frustumCulled = false; met.renderOrder = 7; met.visible = false; scene.add(met);
   // 1晩の流れ星は、だいたい同じ所（放射点）から四方へ流れる
-  const RAD = dirE(48, 58); let next = 12, dur = 1; const rr = (a, b) => a + Math.random() * (b - a), onScr = d => { const v = d.clone().multiplyScalar(1000).add(cam.position).project(cam); return v.z < 1 && Math.abs(v.x) < .9 && v.y > -.6 && v.y < .92; };
+  const RAD = dirE(48, 58); const rr = (a, b) => a + Math.random() * (b - a); let next = rr(100, 420), dur = 1; const onScr = d => { const v = d.clone().multiplyScalar(1000).add(cam.position).project(cam); return v.z < 1 && Math.abs(v.x) < .9 && v.y > -.6 && v.y < .92; };
   const fall = big => { const e = cam.matrixWorld.elements, yaw = Math.atan2(-e[8], e[10]), at = (az, el) => new V3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)), rad = RAD.clone().applyMatrix3(E); let a, b;
     for (let i = 0; i < 12; i++) { a = at(yaw + rr(-.62, .62), rr(.3, 1)); const o = a.clone().sub(rad.clone().multiplyScalar(a.dot(rad))).normalize(); if (o.y > -.15) o.y = -.15 - .5 * Math.random(); b = a.clone().addScaledVector(o.normalize(), rr(.16, .32) * (big ? 1.5 : 1)).normalize(); if (b.y > .06 && onScr(a) && onScr(b)) break; }
     mU.a.value.copy(a); mU.b.value.copy(b); mU.t.value = 0; mU.I.value = big ? 3 : rr(1, 1.8); mU.w.value = (big ? 2 : 1.45) * Math.max(1, rtM.height / 520); mU.hue.value = Math.random(); dur = big ? rr(.8, 1.1) : rr(.38, .65); met.visible = true;
-    if (onScr(a) && onScr(b) && (big || Math.random() < .15)) setTimeout(() => { const L = big ? ['うわ、大きい！ いまの見た？', 'すごい流れ星だ…！'] : ['あ、流れ星', '流れ星だ。願いごと、まにあわなかったな', 'いま、流れた']; const s = L[Math.random() * L.length | 0]; GAME.fire?.on ? GAME.fire.say(s, 4.5) : GAME.auto || GAME.life?.say(s); }, 900); };
+    if (onScr(a) && onScr(b) && (big || Math.random() < .6)) setTimeout(() => { const L = big ? ['うわ、大きい！ いまの見た？', 'すごい流れ星だ…！'] : ['あ、流れ星', '流れ星だ。願いごと、まにあわなかったな', 'いま、流れた']; const s = L[Math.random() * L.length | 0]; GAME.fire?.on ? GAME.fire.say(s, 4.5) : GAME.auto || GAME.life?.say(s); }, 900); };
   GAME.stars = { fall, mw, E, VIS, mesh: stars, update(dt) {
     const s = U.star.value; stars.visible = s > .01 && !(GAME.sea?.under); if (!drawn && U.n3.value) { drawn = true; pass(mwM, mw); }
     const t = (DAY.h * 15 - 60) * Math.PI / 180, f = 38 * Math.PI / 180, c = Math.cos(t), q = Math.sin(t), cf = Math.cos(f), sf = Math.sin(f); E.set(q, -c, 0, cf * c, cf * q, sf, -sf * c, -sf * q, cf); G.copy(E).transpose().premultiply(GAL); uni.sc.value = clamp(rtM.height / 760, .5, 2.2); GAME.stars.talk?.(dt);
-    if (met.visible) { mU.t.value += mU.t.value < 1 ? Math.min(dt, .05) / dur : dt * 1.1; mU.px.value.set(rtM.width, rtM.height); if (mU.t.value > 3) met.visible = false; } else if (s > .6 && !calm && (next -= dt) < 0) { next = rr(20, 65); fall(Math.random() < .12); }
+    if (met.visible) { mU.t.value += mU.t.value < 1 ? Math.min(dt, .05) / dur : dt * 1.1; mU.px.value.set(rtM.width, rtM.height); if (mU.t.value > 3) met.visible = false; } else if (s > .6 && !calm && (next -= dt) < 0) { next = rr(260, 620); fall(Math.random() < .15); }
   } };
 }
 // 星座の線（d3-celestial の constellations.lines.json から）
