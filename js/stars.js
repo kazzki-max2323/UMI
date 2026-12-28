@@ -267,7 +267,7 @@ if(p.w<1.)p=mix(r,p,(r.w-1.)/(r.w-p.w));else if(r.w<1.)r=mix(p,r,(p.w-1.)/(p.w-r
   GAME.stars.aim = () => { if (!ok() || (lines.length && !cur)) end(1); if (!ok()) return null; if (after > 0) { after = 0; cur = null; al = 0; } if (!(cur && lines.length)) { const all = SKY.filter(s => !last.includes(s) && low(s) > .1 && world(s.m).y < .93), sea = all.filter(s => { world(s.m); return v.z < -.12 * Math.hypot(v.x, v.z); }), c = sea.length && Math.random() < .65 ? sea : all; if (!c.length) return null; begin(c[Math.random() * c.length | 0]); lt = 5; age = -4; } return world(cur.m).clone(); };
   GAME.stars.tell = c => begin(c ? SKY.find(s => s.c === c) : null);
   GAME.stars.talk = dt => {
-    const f = GAME.fire, good = ok(), free = !f?.on || f.quiet;
+    if (shown && GAME.fire?.on) hush(); const f = GAME.fire, good = ok(), free = !f?.on || f.quiet;
     if (!good && (lines.length || al > 0 || after > 0)) { lines = []; after = 0; hush(); }
     if (lines.length) { if ((lt -= dt) <= 0) { if (li >= lines.length) end(); else if (free || lt < -12) { const s = lines[li++], t = 3.2 + s.length * .115; say(s, t); lt = t + .9; if (li > 1 && !f?.on) { txt.classList.remove('on'); void txt.offsetWidth; txt.classList.add('on'); } } } }
     else if (after > 0) { if ((after += dt) > AFTER) after = 0; }
