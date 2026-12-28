@@ -192,7 +192,7 @@ const DAY_SEC = 7200, DAY = { h: 4.4, run: true, el: 0, az: 0 };
 const sunAt = h => { const r = Math.PI / 180, f = 38 * r, d = 23.44 * r, H = (h - 12) * 15 * r; return [Math.asin(Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H)), Math.atan2(-Math.cos(d) * Math.sin(H), Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.cos(H) * Math.sin(f))]; };
 const MOON_EL = -7.5 * Math.PI / 180;
 // その時刻に光ってくる方向（太陽か月）と、太陽の高さ
-const lightAt = h => { h = (h % 24 + 24) % 24; const [el, a0] = sunAt(h), az = h > 12 ? a0 + (a0 > 0 ? -TAU : 0) + 1.055 * ss(12, 18.6, h) : a0; if (el > MOON_EL) return { el, az, sun: el }; const p = clamp((((h - 20.1) % 24 + 24) % 24) / 7.8, 0, 1); return { el: .47 - .35 * p, az: -.02 + .6 * p, sun: el }; };
+const lightAt = h => { h = (h % 24 + 24) % 24; const [el, a0] = sunAt(h), az = ((a0 + TAU) % TAU - Math.PI) * .75 - Math.PI / 2; if (el > MOON_EL) return { el, az, sun: el }; const p = clamp((((h - 20.1) % 24 + 24) % 24) / 7.8, 0, 1); return { el: .47 - .35 * p, az: -.02 + .6 * p, sun: el }; };
 const KEYS = [ // 太陽の高さ（度）ごとの色
   [-13, MOODS[2]],
   [-7.5, { top: rgb('#0b1a3c'), hor: rgb('#2b3e6c'), low: rgb('#6d5a7e'), sun: [0, 0, 0], disc: [0, 0, 0], amb: [.09, .115, .2], star: [.4], bio: [.5], tow: [0], hz: rgb('#39436a'), exp: [1.35], water: [.004, .02, .035] }],
