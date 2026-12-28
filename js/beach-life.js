@@ -26,8 +26,8 @@ mvPosition=modelMatrix*mvPosition;mvPosition.y+=(ns(og.xz*.55)-.5)*.09*smoothste
 
   // ================= たき火 =================
   const F = at(6.5, 12.5); let lit = 0, want = 0, fireT = 0; U.fireP.value.copy(F);
-  const stoneM = std({ roughness: .9 }), woodM = std({ roughness: .92 });
-  add(merge(Array.from({ length: 13 }, (_, k) => { const a = k / 13 * TAU + R(-.06, .06), g = rockG(k * 7 + 3, .8, 6), h = .115 + k % 4 * .012; g.rotateY(k * 2); g.scale(h * .82, .084 + k % 3 * .013, .095); return g.translate(Math.cos(a) * .42, .024, Math.sin(a) * .42); })), stoneM).position.copy(F);
+  const stoneM = GAME.stoneM = std({ roughness: .9 }), woodM = std({ roughness: .92 });
+  add(merge(Array.from({ length: 13 }, (_, k) => { const a = k / 13 * TAU + R(-.06, .06), g = rockG(k * 7 + 3, .8, 11), h = .115 + k % 4 * .012; g.rotateY(k * 2); g.scale(h * .82, .084 + k % 3 * .013, .095); return g.translate(Math.cos(a) * .42, .024, Math.sin(a) * .42); })), stoneM).position.copy(F);
   const lamp = new THREE.PointLight('#ff8a3a', 0, 16, 1.7); lamp.position.set(F.x, F.y + .6, F.z); scene.add(lamp);
   const flameU = { ...U, lit: { value: 0 } };
   const pts = (n, o, vs, fs, extra) => { const a = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) a[i] = Math.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('a', new THREE.BufferAttribute(a, 4)); const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: extra, vertexShader: 'attribute vec4 a;uniform float uPx,lit,sm;uniform vec3 fireP;varying float v,z;' + LIB + vs, fragmentShader: 'varying float v,z;uniform float dark;uniform vec3 fireC;' + LIB + fs, ...o })); m.frustumCulled = false; m.renderOrder = 9; scene.add(m); return m; };
