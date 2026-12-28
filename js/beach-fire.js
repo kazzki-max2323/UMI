@@ -5,9 +5,9 @@
   // ================= 燃え方 =================
   // 薪は4つの部分に分かれ、それぞれ 温度T・水分w・燃料f・燃えぐあいb を持つ。時間は本物より速い
   const KIND = {
-    twig: { n: '焚きつけ', r: .0165, L: .2, c: 1, life: 210, q: .85, w: .1 },
-    thin: { n: '細い薪', r: .034, L: .265, c: 2.5, life: 680, q: 1.25, w: .18 },
-    thick: { n: '太い薪', r: .053, L: .32, c: 6.2, life: 1900, q: 2, w: .28 } };
+    twig: { n: '焚きつけ', r: .0165, L: .2, c: 1, life: 300, q: .85, w: .1 },
+    thin: { n: '細い薪', r: .034, L: .265, c: 2.5, life: 1300, q: 1.25, w: .18 },
+    thick: { n: '太い薪', r: .053, L: .32, c: 6.2, life: 3800, q: 2, w: .28 } };
   const S4 = [-.375, -.125, .125, .375], shr = f => f < .03 ? .12 : .4 + .6 * Math.sqrt(f), up = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const sim = { logs: [], E: 0, P: 0, start: 0, blow: 0, wind: .1, steam: 0, choke: 0, chill: 0, ox: 1, added: 0, ev: [] };
   // 新しい薪が、下の薪や地面のどこに引っかかって止まるか。[中心の高さ, かたむき]
@@ -22,9 +22,9 @@
   // ある場所の熱さ。火の真上はよく温まり、横や下には届きにくい
   const field = (p, src) => { let T = 0; for (const q of src) { const dx = p[0] - q[0], dy = p[1] - q[1], dz = p[2] - q[2], r = dx * dx + dz * dz; T += q[3] * Math.exp(-r / (dy > 0 ? .0098 + dy * .021 : .0083)) * (dy > 0 ? Math.exp(-dy / .294) : Math.exp(dy / .0525)); } return T; };
   // 乾く（100℃で足ぶみ）→ 熱くなる → 300℃で火がつく → 燃料がつきて炭になる
-  const left = g => g.s.reduce((a, e) => a + e.f, 0) / 4 * (g.half ? .5 : 1), SPREAD = { twig: 7, thin: 125, thick: 300 }, FIRE = 300, simStep = dt => { const A = [], src = []; sim.ev.length = 0; for (const g of sim.logs) { place(g); if (g.resin > 0) g.resin -= dt; for (const e of g.s) { e.q = e.b * g.k.q * (.3 + .7 * up(0, .3, e.f)) * (1 + .9 * (g.resin > 0 ? 1 : 0)); A.push([g, e]); if (e.q > .01) src.push([...e.p, e.q * 335, g]); } }
+  const left = g => g.s.reduce((a, e) => a + e.f, 0) / 4 * (g.half ? .5 : 1), SPREAD = { twig: 7, thin: 230, thick: 560 }, FIRE = 300, simStep = dt => { const A = [], src = []; sim.ev.length = 0; for (const g of sim.logs) { place(g); if (g.resin > 0) g.resin -= dt; for (const e of g.s) { e.q = e.b * g.k.q * (.3 + .7 * up(0, .3, e.f)) * (1 + .9 * (g.resin > 0 ? 1 : 0)); A.push([g, e]); if (e.q > .01) src.push([...e.p, e.q * 335, g]); } }
     if (sim.torch) src.push(...sim.torch);
-    for (const [g, e] of A) { const k = e.c * up(.88, .35, e.f) * (1 - .55 * e.b), w = Math.max(sim.blow, (sim.gust || 0) * .5); e.as = Math.max(0, Math.min(1, (e.as || 0) + dt * (k * .011 - (w > .25 ? w * .3 * (e.as || 0) : 0)))); }
+    for (const [g, e] of A) { const k = e.c * up(.88, .35, e.f) * (1 - .55 * e.b), w = Math.max(sim.blow, (sim.gust || 0) * .5); e.as = Math.max(0, Math.min(1, (e.as || 0) + dt * (k * .0065 - (w > .25 ? w * .3 * (e.as || 0) : 0)))); }
     if (sim.start > 0) { sim.start -= dt; const v = 505 * Math.min(1, sim.start / 4) * (1 + .25 * sim.blow); for (const [x, z] of [[-.063, 0], [.063, .035], [0, -.056], [0, .07]]) src.push([x, .01, z, v * .8]); }
     if (sim.E > .01) for (const [x, z] of [[0, 0], [.091, 0], [-.091, 0], [0, .091], [0, -.091]]) src.push([x, 0, z, sim.E * 300 * (1 + sim.blow * .8)]);
     // 冷たい薪とぬれた薪は、まわりの火から熱をうばう
@@ -35,8 +35,8 @@
       if (e.T >= 100 && !dry && d > 0) { e.wet = Math.min(1, d / 22); e.w = Math.max(0, e.w - d * dt / 2400); st += e.wet; d = 0; if (!e.w) sim.ev.push(['dry', g, e]); } e.T += d * dt;
       if (!e.on && dry && e.f > .03 && e.T >= (g.k.ig || FIRE) && ox > .3 && (e.c > 0 || nb > .5 || !S.some(o => o.c > 0))) { e.on = true; sim.ev.push(['lit', g, e]); } else if (e.on && (e.T < 225 || e.f <= .03)) { e.on = false; sim.ev.push([e.f <= .03 ? 'coal' : 'out', g, e]); }
       if (e.on && e.c < 1) { const Tx = field(e.p, src.filter(q => q[4] !== g)) * warm, a = S[i - 1], b = S[i + 1], from = (a?.c || 0) > (b?.c || 0) ? a : b, dh = from && from.c > e.c ? (e.p[1] - from.p[1]) / (g.k.L / 4) : 0; e.c = Math.min(1, Math.max(e.c, .05) + dt / SPREAD[g.kind] / (g.k.c / KIND[g.kind].c) * Math.min(1.6, ox) * (.1 + 1.15 * up(110, 560, Tx)) * (dh > 0 ? 1 + 2 * dh : 1 / (1 - 1.3 * dh)) * (1 + .4 * (g.resin > 0 ? 1 : 0))); } const go = e.on ? Math.min(1, 1.25 * e.c ** .6) * (.4 + .6 * up(g.k.ig || FIRE, 540, e.T)) * Math.min(1.35, .25 + .8 * ox) : 0; e.b += (go - e.b) * Math.min(1, dt * 1.3); const u = e.b * dt / g.k.life * (1 + Math.max(0, ox - 1.15) * 1.6); e.f = Math.max(0, e.f - u); ash += u * g.k.q * g.k.c; P += e.b * g.k.q * (.3 + .7 * up(0, .3, e.f)); if (e.b > .1) { ch += Math.max(0, 1.03 - ox) * 1.4; oxS += ox * e.b; oxN += e.b; } }
-    sim.E = Math.min(1, sim.E * Math.exp(-dt / 480 * (1 + sim.blow)) + ash * .043 * (1 - sim.E * .6)); sim.P = P; sim.steam += (st - sim.steam) * dt; sim.choke += (Math.min(1, ch * .3) - sim.choke) * dt; sim.ox += ((oxN > .05 ? oxS / oxN : 1) - sim.ox) * Math.min(1, dt * 2);
-    for (const g of sim.logs) { if (left(g) > .2 || !g.s.some(e => e.c > .5)) continue; const k = dt / (g.kind === 'thick' ? 75 : g.kind === 'thin' ? 45 : 22); for (const e of g.s) if (e.f > 0) { const u = Math.min(e.f, k * .3); e.f -= u; sim.E = Math.min(1, sim.E + u * g.k.q * .004); } }
+    sim.E = Math.min(1, sim.E * Math.exp(-dt / 480 * (1 + sim.blow)) + ash * .08 * (1 - sim.E * .6)); sim.P = P; sim.steam += (st - sim.steam) * dt; sim.choke += (Math.min(1, ch * .3) - sim.choke) * dt; sim.ox += ((oxN > .05 ? oxS / oxN : 1) - sim.ox) * Math.min(1, dt * 2);
+    for (const g of sim.logs) { if (left(g) > .2 || !g.s.some(e => e.c > .5)) continue; const k = dt / (g.kind === 'thick' ? 140 : g.kind === 'thin' ? 80 : 30); for (const e of g.s) if (e.f > 0) { const u = Math.min(e.f, k * .3); e.f -= u; sim.E = Math.min(1, sim.E + u * g.k.q * .004); } }
     // まん中が燃えつきた薪は、ふたつに折れる
     for (const g of [...sim.logs]) if (!g.half && Math.min(g.s[1].f, g.s[2].f) < ((g.lim ??= .1 + Math.random() * .08) + (g.load ? .12 : 0)) && Math.max(g.s[0].f, g.s[3].f) > .12) { const L = g.k.L / 2, k = { ...g.k, L, q: g.k.q / 2 }, u = g.u || [Math.cos(g.a), g.m, Math.sin(g.a)], at = sim.logs.indexOf(g), H = [-1, 1].map(d => { const t = d * (L / 2 + .006), p = d < 0 ? [g.s[0], g.s[0], g.s[1], g.s[1]] : [g.s[2], g.s[2], g.s[3], g.s[3]]; return { kind: g.kind, sp: g.sp, k, a: g.a, x: g.x + u[0] * t, z: g.z + u[2] * t, y: g.y + u[1] * t, m: g.m, u: [...u], q: g.q && [...g.q], v: [0, 0, 0], w: [0, 0, 0], cut: g.cut, gone: 0, half: true, cp: [g.cell, d], rx: g.rx, sh: g.sh, sit: g.sit, s: p.map((e, i) => ({ ...e, t: S4[i] * L, p: [...e.p] })) }; }); H[0].pair = H[1]; H[1].pair = H[0]; sim.logs.splice(at, 1, ...H); sim.ev.push(['snap', H[0], g.s[1]]); }
     sim.logs = sim.logs.filter(g => { if (g.s.every(e => e.f < .03)) g.gone += dt; return g.gone < 9; }); };
