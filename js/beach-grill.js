@@ -26,7 +26,7 @@ float bl=smoothstep(.12,.32,n)*smoothstep(.45,.9,k)*(1.-smoothstep(1.4,1.8,k));
 transformed*=puf*(1.+.07*bl+.05*n*mel);transformed*=1.-wrk*(.1+.32*abs(n2)+.18*abs(n));
 vec2 r=position.xy/.029;float dn=length(sag.xy)>1e-5?dot(r,normalize(sag.xy)):0.;transformed.xy+=sag.xy*(.32+.95*pow(max(0.,.5+.5*dn),2.)*(1.-e));transformed.z+=sag.z*(.3+.7*length(r));transformed.xy*=1.-.12*mel*abs(position.z)/.022*length(r);}`).replace('#include <project_vertex>', '#include <project_vertex>\nvWn=(vec4(transformedNormal,0.)*viewMatrix).xyz;');
     s.fragmentShader = 'precision highp sampler3D;\n' + H + `varying vec3 vL,vWn;uniform vec3 fill,glow,gdir;uniform float sel;float gR=.8;vec3 gE=vec3(0.);float gH=0.;
-const vec3 MC[12]=vec3[12](vec3(.93,.905,.86),vec3(.93,.885,.79),vec3(.92,.83,.64),vec3(.9,.72,.43),vec3(.86,.58,.25),vec3(.77,.43,.14),vec3(.62,.29,.075),vec3(.43,.175,.045),vec3(.25,.095,.028),vec3(.12,.05,.02),vec3(.045,.026,.018),vec3(.016,.014,.013));
+const vec3 MC[12]=vec3[12](vec3(.93,.905,.86),vec3(.92,.83,.66),vec3(.87,.7,.43),vec3(.79,.53,.24),vec3(.69,.39,.13),vec3(.58,.28,.075),vec3(.46,.195,.046),vec3(.34,.13,.032),vec3(.25,.095,.028),vec3(.12,.05,.02),vec3(.045,.026,.018),vec3(.016,.014,.013));
 ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 {vec4 c=cel(vL);float n1=textureLod(n3,vL*13.+sd,0.).a,n2=textureLod(n3,vL*34.+sd,0.).g,n3b=textureLod(n3,vL*88.+sd,0.).b,n4=textureLod(n3,vL*190.+sd,0.).a,T=c.g*600.;
 // 色は一様に付かない：角とふくらみの頂上から。細かい点々がだんだんつながる
