@@ -2,7 +2,7 @@
 'use strict';
 {
   const S = Math.sin, C = Math.cos, FI = GAME.fish, FISH = FI.FISH, SE = GAME.sea, big = SE.big, RR = (a, b) => a + (b - a) * Math.random(), pick = a => a[Math.random() * a.length | 0], ix = n => FISH.findIndex(q => q.n === n), wrap = a => a - Math.round(a / TAU) * TAU;
-  Input.cfg.tsu = { pad: [7], keys: ['KeyX'], key: 'X' };
+  Input.cfg.tsu = { pad: [7], keys: ['Space', 'KeyX'], key: 'スペース' };
   const G = new THREE.Group(); scene.add(G); const both = o => { o.layers.enable(1); o.frustumCulled = false; G.add(o); return o; }, uWL = { value: 0 };
 
   // ================= 水の上から見る時の、光の曲がり =================
@@ -77,7 +77,7 @@ vec3 Q=vec3(C.x+d.x/R*a,uWL,C.z+d.y/R*a);Q.xz+=vec2(sin(Q.x*3.1+Q.z*2.+uT*1.7)+.
   const cv = $('view'); cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && out) mouse = true; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => mouse = false); addEventListener('blur', () => mouse = false);
   const inSea = () => SE.swim || dep(P.x, P.z) > .33 && P.z - shoreJ(P.x) < -5.5;
   const free = () => !GAME.auto && !FI.on && !GAME.fire?.on && !GAME.scope?.on && !P.sit;
-  const show = v => { if (out === v) return; out = v; st = 'rest'; pw = ext = 0; document.body.classList.toggle('mori', v); Input.cfg.dash.pad = v ? [10] : [7]; if (v) { bst('bandpass', 1300, 2, .12, .07); bst('lowpass', 500, 1, .14, .1, 1, .05); if (!told) { told = 1; const s = Input.source; say(s === 'pad' && Input.pad ? `${Input.label('tsu')[0]}を長く押してねらって、はなすと突く` : s === 'touch' ? '「突く」を長く押してねらって、はなすと突く' : 'マウスを長く押してねらって、はなすと突く'); } } else { U.rpc.value.z = 0; if (got) bag(); } hints(); };
+  const show = v => { if (out === v) return; out = v; st = 'rest'; pw = ext = 0; document.body.classList.toggle('mori', v); Input.cfg.dash.pad = v ? [10] : [7]; Input.cfg.rise.keys = v ? ['KeyZ'] : ['Space']; Input.cfg.rise.key = v ? 'Z' : 'スペース'; if (v) { bst('bandpass', 1300, 2, .12, .07); bst('lowpass', 500, 1, .14, .1, 1, .05); if (!told) { told = 1; const s = Input.source; say(s === 'pad' && Input.pad ? `${Input.label('tsu')[0]}を長く押してねらって、はなすと突く` : s === 'touch' ? '「突く」を長く押してねらって、はなすと突く' : 'スペースを長く押してねらって、はなすと突く'); } } else { U.rpc.value.z = 0; if (got) bag(); } hints(); };
   const bag = () => { const e = got; got = null; if (!e) return; e.on = false; e.dead = 0; e.m.visible = false; e.wait = RR(3, 8); const b = FI.box; b.push({ i: e.i, cm: e.cm }); if (b.length > 12) { let k = 0; b.forEach((q, i) => { if (q.cm < b[k].cm) k = i; }); b.splice(k, 1); } FI.keep(); st = 'rest'; };
   // 画面のまん中が指している、ほんとうの場所。水の上からは、光の曲がりをたどる。近くに魚がいれば、そこを指す
   const aim = () => { const o = cam.position, f = v3.set(0, 0, -1).applyQuaternion(cam.quaternion), W = uWL.value; let ox = o.x, oy = o.y, oz = o.z, dx = f.x, dy = f.y, dz = f.z, len = 5, base = 0; if (!UND()) { if (dy > -.06) return A0.copy(o).addScaledVector(f, 5), null; const k = (W - oy) / dy; if (k > 7) return A0.copy(o).addScaledVector(f, 5), null; ox += dx * k; oy = W; oz += dz * k; base = k; dx /= 1.33; dz /= 1.33; dy = -Math.sqrt(1 - dx * dx - dz * dz); }
