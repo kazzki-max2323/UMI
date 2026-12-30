@@ -50,3 +50,5 @@ h1{white-space:nowrap}
 
 #act2{position:fixed;left:50%;bottom:18px;margin-left:5px;z-index:2;min-height:44px;padding:10px 20px;background:#0c1c26c0;white-space:nowrap}#act2[hidden],.clean #act2,.uki .bt,.uki #act2{display:none!important}body.two:not(.touching) #act{transform:translateX(calc(-100% - 5px))}
 .touching.mori0:not(.uki) #act{left:50%;right:auto;bottom:16px;transform:translateX(-50%);min-height:48px;white-space:nowrap}.touching #act2{bottom:72px;margin:0;transform:translateX(-50%);min-height:48px}
+
+body.two:not(.touching) #act{bottom:18px}.touching.two:not(.uki) #act{left:50%;right:auto;bottom:16px;transform:translateX(-50%);min-height:48px;white-space:nowrap}
