@@ -47,3 +47,6 @@ h1{white-space:nowrap}
 #set #ssn{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:10px;border-top:1px solid #ffffff2e}#set #ssn span,#set #ssn [data-k=auto],#set #ssn [data-k=rnd]{grid-column:1/-1;font-size:14px}#set #ssn button{font-size:14px;padding:10px 4px}#set #ssn button[aria-pressed=true]{background:#d65a1e;border-color:#ffb27a;color:#fff}
 
 .bt [data-k=tsu]{display:none}.mori .bt [data-k=tsu]{display:block}.touching.mori .bt{display:flex}.mori:not(.swim) .bt [data-k=dive],.mori:not(.swim) .bt [data-k=rise]{display:none}body.mori:not(.touching) #act,body.mori0:not(.touching) #act{bottom:18px}.touching.mori #act{left:50%;right:auto;bottom:16px;transform:translateX(-50%);min-height:48px;white-space:nowrap}.mori #sky-t,.mori0 #sky-t{bottom:86px}
+
+#act2{position:fixed;left:50%;bottom:18px;margin-left:5px;z-index:2;min-height:44px;padding:10px 20px;background:#0c1c26c0;white-space:nowrap}#act2[hidden],.clean #act2,.uki .bt,.uki #act2{display:none!important}body.two:not(.touching) #act{transform:translateX(calc(-100% - 5px))}
+.touching.mori0:not(.uki) #act{left:50%;right:auto;bottom:16px;transform:translateX(-50%);min-height:48px;white-space:nowrap}.touching #act2{bottom:72px;margin:0;transform:translateX(-50%);min-height:48px}
