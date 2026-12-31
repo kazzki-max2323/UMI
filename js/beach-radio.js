@@ -37,7 +37,8 @@
   const okH = s => { const h = CL(); return !(/morning|breakfast/i.test(s) && !(h > 4.5 && h < 11) || /good night|tonight|good evening|go to bed|bedtime/i.test(s) && !(DAY.el < .05) || /good afternoon/i.test(s) && !(h > 12 && h < 17.5)); };
   // ---- 字幕 ----
   const cap = document.createElement('div'); cap.id = 'rad'; cap.setAttribute('role', 'status'); cap.innerHTML = '<b></b><span></span>'; document.body.append(cap); const [cE, cJ] = cap.children, text = (e, j, w = '') => { cap.dataset.w = w; if (e !== null) { cE.textContent = e; cE.classList.toggle('on', !!e); } if (j !== null) { cJ.textContent = j; cJ.classList.toggle('on', !!j); } }, clear = () => { cE.classList.remove('on'); cJ.classList.remove('on'); };
-  const line = q => q[2] || q[3] ? text(q[2], q[3], q[1]) : clear();
+  // 英語を先に出して、少しおくれて日本語
+  const line = q => { if (!q[2] && !q[3]) return clear(); if (!q[2]) return text('', q[3], q[1]), 0; text(q[2], '', q[1]); return q[3] ? Math.min(2.6, 1.3 + q[2].length * .022) : 0; };
 
   // ================= 番組 =================
   // いま画面に出ている時計。季節で日の長さが変わっても、時報は時計にぴったり合わせる
@@ -48,14 +49,14 @@
   let used = []; try { used = JSON.parse(localStorage.getItem('umi-radio-h2') || '[]'); } catch { } const mark = id => { used = used.filter(x => x !== id); used.push(id); if (used.length > 90) used.shift(); try { localStorage.setItem('umi-radio-h2', JSON.stringify(used)); } catch { } }, fresh = L => { if (!L.length) return null; const a = L.map(o => used.indexOf(o.id)), n = L.filter((_, i) => a[i] < 0); if (n.length) return pick(n); const s = L.map((o, i) => [a[i], o]).sort((x, y) => x[0] - y[0]); return pick(s.slice(0, Math.max(1, s.length >> 1)))[1]; };
   const of = k => RSHOW.filter(o => o.k === k && (!o.lv || o.lv === LV[lv][0]) && (k === 'open' ? o.c === part() : k === 'state' ? STC[o.c]?.() : true));
   // 話と話、話と曲のあいだは、波だけを聴く時間
-  const CYC = ['ask', 'song', 'words', 'A', 'song', 'phrase', 'quote', 'song', 'lesson', 'state', 'words', 'song', 'ask', 'quiz', 'song', 'id', 'A', 'words', 'song', 'lesson']; let ci = 0, Q = [], tk = ['chat', 'letter', 'word'], ph0 = -1;
+  const CYC = ['ask', 'song', 'form', 'A', 'song', 'words', 'quote', 'song', 'lesson', 'state', 'form', 'song', 'ask', 'quiz', 'song', 'id', 'A', 'words', 'song', 'form', 'phrase', 'song', 'lesson']; let ci = 0, Q = [], tk = ['chat', 'letter', 'word'], ph0 = -1;
   const songs = () => { const p = part(), k = { morning: 'm', day: 'd', evening: 'e', night: 'n' }[p]; let L = Object.keys(NMS).filter(s => RSONG[s] && (NMS[s][2].includes(k) || STC.rain() && s === 'rainslow' || (STC.snow() || SEASON.q === 3) && s === 'softsnow')); return L.map(id => ({ id: 's_' + id, s: id })); };
   // 次に流すもの。時報までに終わらないものは始めない。それまでは波の音だけ
   const nextUp = () => { const r = left(), sg = () => { const s = fresh(songs().filter(o => RSONG[o.s] < r - 12)); return s && { k: 'song', s: s.s }; }; if (r < 16) return null; if (Q.length) return Q[0].o && Q[0].o.d > r - 4 ? null : Q.shift();
     for (let i = 0; i < 6; i++) { const c0 = ci; let k = CYC[ci++ % CYC.length]; if (k === 'A') { k = tk.shift(); tk.push(k); } if (k === 'song') { const s = sg(); if (s) return s; ci = c0; return null; } if (k === 'phrase') { if (r > 125) return { k: 'phrase' }; ci = c0; return null; } const o = fresh(of(k)); if (!o) continue; if (o.d > r - 4) { ci = c0; const m = r > 75 && fresh(['quote', 'word', 'letter', 'chat'].flatMap(of).filter(x => x.d < r - 25)); return m ? { k: 'item', o: m } : null; } return { k: 'item', o }; } return null; };
   let cur = null, srcs = [], ms = null; // cur: いま流れているコーナー { step(t) → 終わったら true }
   const fire = (b, at, off, d, to = ch, loop = false) => { const s = A.c.createBufferSource(); s.buffer = b; s.loop = loop; s.connect(to); loop ? s.start(at, off) : s.start(at, off, d); srcs.push(s); s.onended = () => { srcs = srcs.filter(x => x !== s); }; return s; }, ramp = (v, tc = .5) => mus.gain.setTargetAtTime(v, now(), tc);
-  const say1 = (o, b, at) => { fire(b, at, o.s, o.d); let i = 0; return t => { while (i < o.q.length && t >= at + o.q[i][0]) line(o.q[i++]); if (t > at + o.d) { clear(); return true; } return false; }; };
+  const say1 = (o, b, at) => { fire(b, at, o.s, o.d); let i = 0, jt = 0, jp = ''; return t => { while (i < o.q.length && t >= at + o.q[i][0]) { const q = o.q[i++], w = line(q); jt = w ? at + q[0] + w : 0; jp = q[3]; } if (jt && t >= jt) { jt = 0; text(null, jp, cap.dataset.w); } if (t > at + o.d) { clear(); return true; } return false; }; };
   const run = {
     async item(q) { const b = await load(q.o.f); mark(q.o.id); return say1(q.o, b, now() + .15); },
     async song(q) { const intro = RSHOW.find(o => o.id === 's_' + q.s), lead = Math.random() < .3 ? pick(of('songin')) : null, B = await load('s_' + q.s), bi = intro && await load(intro.f), bl = lead && await load(lead.f); mark('s_' + q.s); const t0 = now() + .1, tl = lead ? lead.d + 1.2 : 0, L1 = lead && say1(lead, bl, t0), m0 = t0 + tl, L2 = intro && say1(intro, bi, m0 + 3.2), dur = RSONG[q.s]; ms = null; const src = fire(B, m0, 0, dur, mus); mus.gain.cancelScheduledValues(t0); mus.gain.value = 0; mus.gain.setTargetAtTime(.2, m0, .4); const te = m0 + 3.8 + (intro?.d || 0); mus.gain.setTargetAtTime(.8, te, 1.2); let a = !L1, b = !L2, ti = 0, fo = 0; const bo = Math.random() < .25 ? pick(of('songout')) : null, bb = bo && await load(bo.f); let L3 = null;
