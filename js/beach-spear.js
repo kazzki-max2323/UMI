@@ -74,7 +74,6 @@ vec3 Q=vec3(C.x+d.x/R*a,uWL,C.z+d.y/R*a);Q.xz+=vec2(sin(Q.x*3.1+Q.z*2.+uT*1.7)+.
 
   // ================= 突く =================
   let out = false, k0 = 0, st = 'rest', pw = 0, ext = 0, tm = 0, got = null, held = false, mouse = false, say0 = 0, A0 = new V3(), dry = 0, told = 0, tick = 0, lastTip = new V3(), stuck = 0, aimD = new V3(0, 0, -1); const say = s => { if (s) GAME.life.say(s); }, bst = (...a) => GAME.life.burst(...a), UND = () => SE.under;
-  const cv = $('view'); cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && out) mouse = true; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => mouse = false); addEventListener('blur', () => mouse = false);
   const inSea = () => !P.deck && (SE.swim || dep(P.x, P.z) > .33 && P.z - shoreJ(P.x) < -5.5);
   const free = () => !GAME.auto && !FI.on && !GAME.fire?.on && !GAME.scope?.on && !P.sit;
   const show = v => { if (out === v) return; out = v; st = 'rest'; pw = ext = 0; document.body.classList.toggle('mori', v); Input.cfg.dash.pad = v ? [10] : [7]; Input.cfg.rise.keys = v ? ['KeyZ'] : ['Space']; Input.cfg.rise.key = v ? 'Z' : 'スペース'; if (v) { bst('bandpass', 1300, 2, .12, .07); bst('lowpass', 500, 1, .14, .1, 1, .05); if (!told) { told = 1; const s = Input.source; say(s === 'pad' && Input.pad ? `${Input.label('tsu')[0]}を長く押してねらって、はなすと突く` : s === 'touch' ? '「突く」を長く押してねらって、はなすと突く' : 'スペースを長く押してねらって、はなすと突く'); } } else { U.rpc.value.z = 0; if (got) bag(); } hints(); };
