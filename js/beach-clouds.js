@@ -22,17 +22,25 @@ void main(){vec3 p=vec3(u,z);float a=.5+.75*(pe(p,4)*.55+pe(p,8)*.28+pe(p,16)*.1
     { n: 'うね雲', S: [1.5, .58, .82, .9], V: [.4, .5, 4, 16], M: [1, 1, 2.6, .4], X: [4, .86, .2, 1.1], ray: .8 },
     { n: 'あつい雲と光', S: [.9, .36, .64, 2.3], V: [.3, .66, 6.5, 32], M: [.16, .8, 2.4, .3], X: [0, .78, .5, 1.0], B: .34, ray: 1.7 },
     { n: '入道雲', S: [1.05, .47, .72, 4.2], V: [.22, 1.05, 6, 26], M: [0, 1, 1, .45], X: [6, .8, .05, .85], ray: .3 },
+    { n: 'うろこ雲', S: [1.75, .7, .95, 1.2], V: [.4, .5, 5.5, 22], M: [0, 1, 1, .25], X: [5, .86, 0, .95], Y: [1, 0, 0, 0], ray: .3 },
+    { n: 'ひつじ雲', S: [1.75, .72, .97, 1.2], V: [.4, .5, 5.5, 22], M: [0, 1, 1, .2], X: [5, .86, .05, .95], Y: [0, 1, 0, 0], ray: .5 },
+    { n: 'すじ雲', S: [1.75, .74, 1, 1], V: [.4, .5, 5.5, 22], M: [0, 1, 1, 1.9], X: [6, .86, 0, .95], ray: .2 },
+    { n: 'うす雲と光の輪', S: [1.75, .7, .98, 1.1], V: [.4, .5, 5.5, 22], M: [0, 1, 1, .5], X: [6, .86, 0, .95], Y: [0, 0, 1, 0], ray: .2 },
+    { n: 'かさ雲', S: [1.75, .6, .88, 1.2], V: [.4, .6, 5.5, 24], M: [0, 1, 1, .5], X: [5, .86, 0, .95], Y: [0, 0, 0, 1], ray: .3 },
+    { n: 'にわか雨', S: [.95, .2, .55, 2.6], V: [.5, .5, 7, 34], M: [.3, .9, 2.2, .1], X: [0, .74, .6, .8], B: .3, ray: .2, rain: true },
     { n: '南国の雲', S: [.72, .37, .68, 4.3], V: [.24, .95, 6, 26], M: [0, .8, 1.6, .42], X: [2.6, .8, .05, .95], ray: .5 }];
   let sel = null;
   // おまかせ：1日のあいだに雲が育って、くずれていく。模様の細かさ(S[0],M[1],M[2],X[2])はずっと同じにして、量・高さ・かたさだけを少しずつ変える
-  const K = (S, V, M, X, B, dark, ray) => ({ S: [.95, ...S], V, M: [M[0], .9, 2.2, M[1]], X: [X[0], X[1], .05, X[2]], B, dark, ray });
+  const K = (S, V, M, X, B, dark, ray) => ({ S: [.95, ...S], V, M: [M[0], .9, 2.2, M[1]], X: [X[0], X[1], .05, X[2]], Y: [0, 0, 0, 0], B, dark, ray });
+  // 高い空の雲は、日によってちがう。季節で出やすい物も変わる
+  let fl = 0, fh = -1; const FLV = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1], [0, 0, 0, 0], [.55, 0, 0, .8]], FW = [[1, 1.5, 3, 1.5, 1.5, 1], [.6, .8, .5, 1.5, 3, .8], [4, 3.5, 1, 1, .8, 1.5], [.8, 1, 2, 3, 2, 1]], roll0 = () => { const w = FW[SEASON.q]; let r = Math.random() * w.reduce((a, b) => a + b, 0); fl = 0; while (fl < 5 && (r -= w[fl]) > 0) fl++; }, ENV = h => ss(4, 6, h) * ss(10.5, 8.5, h) + ss(13.5, 15.5, h) * ss(21, 19.5, h) + .45 * ss(8.5, 10.5, h) * ss(15.5, 13.5, h);
   const wata = K([.46, .7, 1.7], [.38, .75, 5.5, 26], [.08, .5], [2.6, .84, .95], 0, 0, .35), une = K([.56, .8, 1.0], [.4, .6, 5, 22], [1, .4], [3, .86, 1.05], 0, .1, .8), nan = K([.4, .69, 3.5], [.24, .95, 6, 26], [0, .45], [2.4, .8, .95], 0, .05, .5), tower = K([.43, .69, 4.4], [.22, 1.05, 6, 26], [0, .45], [3.4, .8, .9], 0, .05, .3), yoru = K([.57, .84, 1.4], [.36, .7, 5.5, 26], [.03, .16], [2.6, .84, .95], 0, 0, .2), atsui = K([.37, .64, 2.4], [.3, .66, 6.5, 32], [.16, .3], [1, .78, 1.0], .34, .5, 1.6);
   const PLAN = [[0, yoru], [2.3, yoru], [3.8, une], [5.4, une], [7.5, wata], [10.5, nan], [13, nan], [15.3, tower], [18, atsui], [19.6, atsui], [21.2, yoru], [24, yoru]];
-  const spec = h => { if (sel !== null) return KIND[sel]; h = SEASON.cn(h); let i = 0; while (PLAN[i + 1][0] < h) i++; const [a, A] = PLAN[i], [b, Q] = PLAN[i + 1], k = ss(a, b, h), o = {}; for (const n of ['S', 'V', 'M', 'X']) o[n] = A[n].map((v, j) => lerp(v, Q[n][j], k)); for (const n of ['B', 'dark', 'ray']) o[n] = lerp(A[n], Q[n], k); return o; };
+  const AME = K([.2, .55, 2.6], [.5, .5, 7, 34], [.3, .1], [0, .74, .8], .3, .8, .2); const spec0 = h => { const o = spec1(h), w = GAME.rain ? Math.min(1, GAME.rain.w) : 0; if (!(w > .01) || KIND[sel]?.rain) return o; const q = { ...o, Y: o.Y || [0, 0, 0, 0] }, A = sel === null ? AME : { ...AME, S: [o.S[0], ...AME.S.slice(1)] }, z = {}; for (const n of ['S', 'V', 'M', 'X', 'Y']) z[n] = q[n].map((v, j) => lerp(v, A[n][j], w)); for (const n of ['B', 'dark', 'ray']) z[n] = lerp(q[n] ?? (n === 'dark' ? q.X[2] : 0), A[n], w); return z; }, spec = h => spec0(h), spec1 = h => { if (sel !== null) return KIND[sel]; h = SEASON.cn(h); let i = 0; while (PLAN[i + 1][0] < h) i++; const [a, A] = PLAN[i], [b, Q] = PLAN[i + 1], k = ss(a, b, h), o = {}; { const e = ENV(h); o.Y = FLV[fl].map((v, j) => v * (j === 2 ? Math.min(1, e * 1.6) : j === 3 ? Math.min(1, e * 1.3) : e)); } for (const n of ['S', 'V', 'M', 'X']) o[n] = A[n].map((v, j) => lerp(v, Q[n][j], k)); for (const n of ['B', 'dark', 'ray']) o[n] = lerp(A[n], Q[n], k); return o; };
   const HPS = 24 / DAY_SEC, soon = s => DAY.h + (DAY.run ? s * HPS : 0);
 
   // ---- 空の絵 ----
-  const bakeM = new THREE.ShaderMaterial({ depthTest: false, uniforms: { n3: { value: n3.texture }, dir: { value: new V3() }, T: { value: 0 }, S: { value: new THREE.Vector4() }, V: { value: new THREE.Vector4() }, M: { value: new THREE.Vector4() }, X: { value: new THREE.Vector4() }, B: { value: 0 } }, vertexShader: VS, fragmentShader: `precision highp sampler3D;varying vec2 u;uniform sampler3D n3;uniform vec3 dir;uniform vec4 S,V,M,X;uniform float T,B;
+  const bakeM = new THREE.ShaderMaterial({ depthTest: false, uniforms: { n3: { value: n3.texture }, dir: { value: new V3() }, T: { value: 0 }, S: { value: new THREE.Vector4() }, V: { value: new THREE.Vector4() }, M: { value: new THREE.Vector4() }, X: { value: new THREE.Vector4() }, B: { value: 0 }, Y: { value: new THREE.Vector4() } }, vertexShader: VS, fragmentShader: `precision highp sampler3D;varying vec2 u;uniform sampler3D n3;uniform vec3 dir;uniform vec4 S,V,M,X,Y;uniform float T,B;
 const float R=6371.;
 // ループの中で texture() を使うと Intel の GPU で雲が消えるので、必ず textureLod を使う
 vec4 tx(vec3 p){return textureLod(n3,p,0.);}
@@ -58,6 +66,8 @@ float sun(vec3 p){float od=0.,l=.04,q=0.;for(int j=0;j<6;j++){vec3 a=p+dir*(q+l*
 float roof(vec3 p){float od=0.;for(int j=0;j<3;j++){float y=.12+float(j)*float(j)*.22+float(j)*.1;vec3 a=p+vec3(0.,y,0.);float h=alt(a);if(h>1.)break;float c=cover(a,h);if(c>.01)od+=dens(a,h,c,2.)*(.18+.26*float(j));}return od;}
 // うね雲：高い所にうすく広がり、帯になってうねる
 float roll(vec2 p){p-=vec2(${WIND})*T;p=mat2(.94,.34,-.34,.94)*p*M.y;vec2 w=vec2(tx(vec3(p*.018,.23)).a,tx(vec3(p*.018,.63)).a)-.5;p+=w*11.;float big=tx(vec3(p*vec2(.012,.02),.4)).a,a=tx(vec3(p.x*.045/M.z,p.y*.075,.15)).a,b=tx(vec3(p.x*.12/M.z,p.y*.21,.55)).a,c=tx(vec3(p.x*.3/sqrt(M.z),p.y*.46,.85)).a,k=tx(vec3(p*.17,.31)).g;return smoothstep(.44,.70,big*.34+a*.34+b*.2+c*.12+(k-.45)*.13+M.x*.03);}
+// うろこ雲・ひつじ雲：小さな粒が、群れになって並ぶ
+float fleck(vec2 p,float s,float w){p-=vec2(${WIND})*T;p=mat2(.8,.6,-.6,.8)*p;float pa=tx(vec3(p*.02+.17,.44)).a*.65+tx(vec3(p*.055+.5,.81)).a*.35;float m=smoothstep(.5-w*.12,.64-w*.06,pa);if(m<.01)return 0.;vec2 q=p+(tx(vec3(p*.09,.27)).ra-.5)*2.2;float b=tx(vec3(q*s,.4)).b*.62+tx(vec3(mat2(.6,.8,-.8,.6)*q*s*.73+.3,.77)).b*.38;b+=.05*sin(dot(q,vec2(.5,1.))*s*34.);return smoothstep(.47,.68,b+(m-1.)*.22)*m;}
 void main(){float az=(u.x-.5)*6.2831853,el=pow(u.y,1./.55)*1.5707963;vec3 rd=vec3(cos(az)*cos(el),sin(el),sin(az)*cos(el));
   float t0=shell(rd.y,X.w),t1=min(shell(rd.y,X.w+S.w),t0+20.),tr=1.,j=hs(gl_FragCoord.xy*.731);vec3 o=vec3(0.);
   if(t0<75.){float t=t0+.05*j,am=1.,ro=0.,od=0.;int miss=9,k=0;for(int i=0;i<200;i++){if(t>t1)break;float fs=clamp(t*.0055,.016,.15),cs=fs*3.6;if(i==0)t=t0+cs*j;vec3 p=rd*t;float h=alt(p),c=h>0.&&h<1.?cover(p,h):0.,d=c>.01?dens(p,h,c,t>34.?1.:t>14.?.5:0.):0.;
@@ -69,6 +79,12 @@ void main(){float az=(u.x-.5)*6.2831853,el=pow(u.y,1./.55)*1.5707963;vec3 rd=vec
     t+=miss>6?cs:fs;}}
   float fade=1.-smoothstep(50.,75.,t0);o*=fade;tr=1.-(1.-tr)*fade;
   if(M.x>0.&&rd.y>.012&&tr>.01){float t=shell(rd.y,3.6);vec2 p=rd.xz*t;float d=roll(p);if(d>.003){vec2 l=dir.xz/max(dir.y,.22);float od=d*.55+roll(p+l*.16)*.5+roll(p+l*.5)*.6;float li=.6*exp(-od*2.6)+.4*exp(-od*.8),a=(1.-exp(-d*3.4))*min(M.x*1.1,1.)*smoothstep(.012,.05,rd.y),fz=1.-exp(-t*.022);o+=tr*a*vec3(li,.95-.5*d,fz);tr*=1.-a;}}
+  // ひつじ雲（低いほう）と、うろこ雲（高いほう）
+  for(int q=0;q<2;q++){float w=q==0?Y.y:Y.x;if(w<.01||rd.y<.03||tr<.01)continue;float H=q==0?4.:7.2,s=q==0?.17:.42,t=shell(rd.y,H);vec2 p=rd.xz*t;float d=fleck(p,s,w)*w;if(d>.004){vec2 l=dir.xz/max(dir.y,.3);float o1=q==0?.16:.07,od=d*.5+fleck(p+l*o1,s,w)*.7+fleck(p+l*o1*2.4,s,w)*.5;float li=.62*exp(-od*(q==0?1.9:1.))+.38*exp(-od*.45),a=(1.-exp(-d*(q==0?2.6:1.25)))*smoothstep(.03,.1,rd.y),fz=min(1.-exp(-t*.02),.45);o+=tr*a*vec3(li,.95-.3*d,fz);tr*=1.-a;}}
+  // うす雲：空ぜんたいの白いベールと、太陽のまわりの光の輪（22度）
+  if(Y.z>.01&&rd.y>.02&&tr>.01){vec2 p=rd.xz*shell(rd.y,9.)-vec2(${WIND})*T;float n=tx(vec3(p*.012,.3)).a*.6+tx(vec3(p.x*.03,p.y*.09,.6)).a*.4,an=acos(clamp(dot(rd,dir),-1.,1.));float hl=exp(-pow((an-.392)/.012,2.))+.45*smoothstep(.392,.41,an)*exp(-max(an-.41,0.)*9.);float a=Y.z*(.1+.24*smoothstep(.3,.7,n))*smoothstep(.02,.16,rd.y)*(1.-.35*smoothstep(.385,.36,an)*smoothstep(.1,.3,an)),k=tr*min(a+hl*.085*Y.z,.8);o+=vec3(.6+.55*hl*Y.z,.95,.12)*k;tr-=k;}
+  // かさ雲：島の風下に、つるんとしたレンズが重なる
+  if(Y.w>.01&&tr>.01){for(int q=0;q<3;q++){float fq=float(q),da=az+1.1-.02*fq;da-=6.2831853*floor(da/6.2831853+.5);vec2 e=vec2(da/(.2-.045*fq),(el-.125-.042*fq)/(.024-.004*fq));e.y+=.35*e.x*e.x;float n=tx(vec3(e.x*.12+T*.0012,e.y*.05,.2+fq*.3)).a-.5,d=1.-e.x*e.x-(e.y>0.?e.y*e.y:e.y*e.y*3.2)+n*.35;if(d<0.)continue;float a=smoothstep(0.,.3,d)*Y.w*.98,s0=clamp(.5+.5*(e.y*.55+e.x*sign(sin(atan(dir.z,dir.x)+1.1))*.4),0.,1.);o+=tr*a*vec3(mix(.16,.72,s0)*(.9+.2*sin(e.y*9.+n*6.)),.8,.3);tr*=1.-a;}}
   // 高い空のうすいすじ雲
   if(rd.y>.05&&tr>.01){vec2 p=rd.xz*shell(rd.y,8.5)-vec2(${WIND})*T;p=mat2(.88,.47,-.47,.88)*p;vec2 wq=vec2(tx(vec3(p*.02,.2)).a,tx(vec3(p*.02,.8)).a)-.5;p+=wq*9.;float c=tx(vec3(p.x*.011,p.y*.034,.5)).a*.55+tx(vec3(p.x*.03,p.y*.15,.1)).a*.28+tx(vec3(p.x*.08,p.y*.42,.9)).a*.17;c*=smoothstep(.42,.62,tx(vec3(p*.009+.3,.6)).a);c=smoothstep(.3,.72,c)*.5*smoothstep(.05,.22,rd.y);float k=tr*c*M.w;o+=vec3(.8,.9,min(1.-exp(-shell(rd.y,8.5)*.026),.26))*k;tr-=k;}
   gl_FragColor=clamp(vec4(o,1.-tr),0.,1.);}` });
@@ -86,15 +102,15 @@ void main(){vec4 q=vec4(0.);for(int j=0;j<5;j++)for(int i=0;i<3;i++){vec2 p=u+ve
   let hh = H, key2 = null, hB = 0, old = 0, cur = 0, wip = 1, row = 0, sT = 0, sL = PERIOD, bT = 0, bL = PERIOD;
   const draw = (r, a, b) => { if (b <= a) return; r.scissor.set(0, a, r.width, b - a); pass(bakeM, r); };
   // 1日の流れでは光がどんどん動くので、その絵がいちばん濃く見える「少し先」の光で描いておく
-  const aim = (t, ahead = 0) => { const L = lightAt(soon(ahead)), el = Math.max(L.el, -.06), az = L.az; const q = bakeM.uniforms; q.dir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); const k = spec(soon(ahead)); for (const n of ['S', 'V', 'M', 'X']) q[n].value.set(...k[n]); q.B.value = k.B || 0; q.T.value = t; };
+  const aim = (t, ahead = 0) => { const L = lightAt(soon(ahead)), el = Math.max(L.el, -.06), az = L.az; const q = bakeM.uniforms; q.dir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); const k = spec(soon(ahead)); for (const n of ['S', 'V', 'M', 'X']) q[n].value.set(...k[n]); q.B.value = k.B || 0; q.Y.value.set(...(k.Y || [0, 0, 0, 0])); q.T.value = t; };
   const show = () => { const t = U.uT.value; U.cA.value = rt[old].texture; U.cB.value = rt[cur].texture; U.cK.value.set(old === cur ? 1 : ss(0, 1, (t - sT) / sL), t - rt[old].t, t - rt[cur].t); if (first || !(tick++ % 4)) pass(reflM, refl); if (first || tick % 4 === 2) pass(raysM, rays); // ゆっくり動くので、4コマに1回で足りる
     const k = spec(DAY.h); U.cX.value.lerp(new V3(k.ray, (k.dark ?? k.X[2]) * (.2 + .8 * ss(.08, .55, DAY.el)), 0), first ? 1 : .03); first = false; key.intensity = Math.max(...M.sun) * .95 * (1 - .5 * U.cX.value.y); };
   let bM = 26; const start = (len, most = hq ? 18 : 15) => { bM = most; const t = U.uT.value; hh = coarse ? H * 3 / 4 : hq ? H * 3 / 4 : H * 5 / 8; if (rt[wip].height !== hh) rt[wip].setSize(hh * 4, hh); key2 = sel; hB = SEASON.cn(DAY.h); aim(t + len * 2, len * 2); rt[wip].t = t + len * 2; bT = t; bL = len; row = 0; }; // 描きおわるまでの長さ
   const full = () => { const t = U.uT.value; aim(t); rt[0].t = t; rt[0].setSize(W / 4, H / 4); for (let y = 0; y < H / 4; y += 32) draw(rt[0], y, Math.min(H / 4, y + 32)); // 最初は4分の1の細かさですぐ見せて、すぐ後に本番の絵へ入れかえる
     old = cur = 0; wip = 1; first = true; start(8, 14); show(); };
   const label = () => { $('cloud').textContent = '雲：' + (sel === null ? 'おまかせ' : KIND[sel].n); };
-  GAME.clouds = { KIND, full, label, next() { sel = sel === null ? 0 : sel + 1 < KIND.length ? sel + 1 : null; label(); }, set(i) { sel = i; label(); }, step() {
-    const t = U.uT.value; const jump = Math.abs((SEASON.cn(DAY.h) - hB + 36) % 24 - 12) > 2.2; if (sel !== key2 || jump) start(8, 10); // 時間帯が変わったら、新しい光で描きなおす
+  roll0(); GAME.clouds = { KIND, full, label, set flav(v) { fl = v; }, get flav() { return fl; }, next() { sel = sel === null ? 0 : sel + 1 < KIND.length ? sel + 1 : null; label(); if (GAME.rain) GAME.rain.force = !!KIND[sel]?.rain; }, set(i) { sel = i; label(); if (GAME.rain) GAME.rain.force = !!KIND[sel]?.rain; }, step() {
+    if (DAY.h < fh - 12) roll0(); fh = DAY.h; const t = U.uT.value; const jump = Math.abs((SEASON.cn(DAY.h) - hB + 36) % 24 - 12) > 2.2; if (sel !== key2 || jump) start(8, 10); // 時間帯が変わったら、新しい光で描きなおす
     if (ft > 21 && bL < bM) bL *= 1.012; // 重い機械では、描くペースを自動で落とす
     // 急に止まった後でも、1回に描く量はおさえる
     const to = Math.min(hh, Math.ceil((t - bT) / bL * hh), row + hh / 24 | 0); draw(rt[wip], row, to); row = Math.max(row, to);
