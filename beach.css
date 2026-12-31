@@ -52,3 +52,5 @@ h1{white-space:nowrap}
 .touching.mori0:not(.uki) #act{left:50%;right:auto;bottom:16px;transform:translateX(-50%);min-height:48px;white-space:nowrap}.touching #act2{bottom:72px;margin:0;transform:translateX(-50%);min-height:48px}
 
 body.two:not(.touching) #act{bottom:18px}.touching.two:not(.uki) #act{left:50%;right:auto;bottom:16px;transform:translateX(-50%);min-height:48px;white-space:nowrap}
+
+#rad{position:fixed;left:50%;top:max(62px,8%);transform:translateX(-50%);z-index:2;width:max-content;max-width:min(88vw,640px);display:grid;gap:3px;text-align:center;pointer-events:none;text-shadow:0 1px 7px #000c,0 0 2px #000a;transition:opacity .5s}#rad b,#rad span{opacity:0;transition:opacity .7s;text-wrap:balance}#rad .on{opacity:1}#rad b{font-size:18px;font-weight:600;letter-spacing:.01em}#rad span{font-size:14px;opacity:0}#rad span.on{opacity:.88}#rad.off,.scope #rad,.clean #rad{opacity:0}@media(max-width:640px){#rad b{font-size:16px}#rad span{font-size:13px}}
