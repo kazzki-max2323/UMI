@@ -42,7 +42,7 @@ const Input = {
     });
     const cv = document.getElementById('view'); let cid = null, cx = 0, cy = 0;
     cv.addEventListener('pointerdown', e => { cid = e.pointerId; cx = e.clientX; cy = e.clientY; cv.setPointerCapture(cid); window.focus(); });
-    cv.addEventListener('pointermove', e => { if (e.pointerId === cid) { T.cam += (e.clientX - cx) * .006; T.camV += (e.clientY - cy) * .005; cx = e.clientX; cy = e.clientY; } });
+    cv.addEventListener('pointermove', e => { if (e.pointerId === cid) { const s = e.pointerType === 'touch' ? -1 : 1; T.cam += (e.clientX - cx) * .006 * s; T.camV += (e.clientY - cy) * .005 * s; cx = e.clientX; cy = e.clientY; } });
     for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => cid = null);
   },
   // はじいた直後のタップは、ブラウザが click を出さないことがある。指が離れた時に自分で押したことにする

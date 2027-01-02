@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id), V3 = THREE.Vector3, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt)), ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 let seed = 77; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, pick = a => a[rnd() * a.length | 0];
-const GAME = window.GAME = { mode: 'play', auto: true, padLost() { } };
+const GAME = window.GAME = { mode: 'play', auto: false, padLost() { } };
 Object.assign(Input, { arrowsMove: false, camKeys: ['ArrowLeft', 'ArrowRight'], sticky: [], cfg: { rise: { pad: [5], keys: ['Space'], key: 'スペース' }, dive: { pad: [6], keys: ['KeyQ'], key: 'Q' }, dash: { pad: [7], keys: ['ShiftLeft', 'ShiftRight'], key: 'Shift' }, auto: { pad: [1], keys: ['KeyF'], key: 'F' }, mood: { pad: [2], keys: ['KeyT'], key: 'T' }, shot: { pad: [3], keys: ['KeyC'], key: 'C' }, cloud: { pad: [4], keys: ['KeyG'], key: 'G' }, act: { pad: [0], keys: ['KeyE'], key: 'E' }, hide: { pad: [8], keys: ['KeyH'], key: 'H' } } });
 const coarse = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
