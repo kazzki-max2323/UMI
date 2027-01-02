@@ -192,4 +192,6 @@
   GAME.talk = { next, time, talking, UP, F, dbg: { facts, get wait() { return wait; }, set wait(v) { wait = v; } } };
   // 浜辺を歩いている時、座っている時も、ときどき。ほかの言葉が出ている間は待つ
   let wait = 50; setInterval(() => { if (document.hidden) return; if (GAME.auto || GAME.hut?.zz || GAME.pc?.on || GAME.fire?.on || GAME.fish?.on || GAME.scope?.on || GAME.sea?.under || GAME.stars?.busy || GAME.stars?.hold || document.body.classList.contains('stu') || document.body.classList.contains('rdo') || !$('set').hidden) return; if (--wait > 0) return; if (talking() || $('say').classList.contains('on')) { wait = 6; return; } const s = next(false); GAME.lifeTell(s, time(s)); wait = 80 + Math.random() * 80; }, 1000);
+  // 天気などの独り言は、ラジオの話が終わるのを待ってから。1分待ってもだめなら、言わない
+  GAME.soon = f => { let n = 0; const g = () => { if (!GAME.radio?.talking) return f(); if (++n < 60) setTimeout(g, 1000); }; g(); };
 }

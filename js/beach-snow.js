@@ -9,7 +9,7 @@ vec4 e=viewMatrix*vec4(P,1.);v*=smoothstep(.35,1.,-e.z);gl_Position=projectionMa
   let on = false, t = 0, k = 0, wasQ = -1, w = .5, told = false;
   const R = (a, b) => a + Math.random() * (b - a), LINE = ['雪だ。ちらちら舞ってる', '雪が降ってきたな。火があたたかい', '静かだと思ったら、雪だ'];
   GAME.snow = { get on() { return on; }, get k() { return k; }, set(v) { on = v; t = v ? R(120, 270) : R(240, 600); told = !v; } };
-  const say = s => GAME.fire?.on ? GAME.fire.tell?.(s) : GAME.lifeTell?.(s);
+  const say = s => GAME.soon(() => GAME.fire?.on ? GAME.fire.tell?.(s) : GAME.lifeTell?.(s));
   GAME.snow.step = dt => {
     const q = SEASON.q; if (q !== wasQ) { wasQ = q; on = false; t = q === 3 ? R(45, 150) : 0; }
     if (q === 3 && (t -= dt) < 0) GAME.snow.set(!on);
