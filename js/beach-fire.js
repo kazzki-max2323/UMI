@@ -677,7 +677,7 @@ gl_FragColor=vec4(v,v,v,1.);}` }); U.fSh.value = shRT.texture;
 
   // ================= 放っておくと、カメラがゆっくり動きだす =================
   let ciT = 0, ciN = -1, ciS = 0, ciE = 0, ciOn = false, ciUse = false, ciGo = 0; const CI_WAIT = 25, ciBase = () => innerWidth < innerHeight ? 68 : 52;
-  const wake = e => { if (performance.now() - ciGo < 900 || ciUse && (!e || /move/.test(e.type))) return; ciUse = false; ciT = 0; if (ciOn) { ciEnd(); if (e?.type === 'pointerdown') { e.stopPropagation(); e.preventDefault(); } } }, ciEnd = () => { ciOn = ciUse = false; ciN = -1; document.body.classList.remove('cine'); cam.fov = ciBase(); cam.updateProjectionMatrix(); outM.uniforms.fade.value = .25; };
+  const wake = e => { if (GAME.tan?.on && e && (e.target?.closest?.('#tan') || e.type === 'keydown' && /^Arrow/.test(e.code))) return; if (performance.now() - ciGo < 900 || ciUse && (!e || /move/.test(e.type))) return; ciUse = false; ciT = 0; if (ciOn) { ciEnd(); if (e?.type === 'pointerdown') { e.stopPropagation(); e.preventDefault(); } } }, ciEnd = () => { ciOn = ciUse = false; ciN = -1; document.body.classList.remove('cine'); cam.fov = ciBase(); cam.updateProjectionMatrix(); outM.uniforms.fade.value = .25; };
   let wmx = 0, wmy = 0; addEventListener('pointermove', e => { if (Math.abs(e.clientX - wmx) + Math.abs(e.clientY - wmy) > 3) { wmx = e.clientX; wmy = e.clientY; wake(e); } }, true); for (const n of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(n, wake, { capture: true, passive: false });
   // [長さ, 画角, u(0..1) と始まりの向き → カメラの位置, 見る点]（たき火が原点。海は -z のほう）
   let ciD = null; const SEE = [
