@@ -82,3 +82,4 @@ body.uki:not(.touching) #act{left:auto;right:calc(50% + 5px);bottom:20px}body.uk
 #say,#fsay{word-break:auto-phrase}
 .cine .tm{opacity:1}
 .clean #say.mu{display:block}
+#rec{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 32px));box-sizing:border-box;display:grid;gap:10px;padding:18px;border-radius:14px;background:#0c1620f2;border:1px solid #ffffff2e;color:#fff;font-size:15px;line-height:1.7}#rec[hidden]{display:none}#rec p{margin:0;text-shadow:none}#rec .ms:empty{display:none}#rec .ms{color:#ffd9a0}#rec button{padding:12px}#set #recb{grid-column:1/-1}

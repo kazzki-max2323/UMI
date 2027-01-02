@@ -46,7 +46,7 @@
 
   // ================= ならべる =================
   // 40mごとに分けて、見えていない所は描かない
-  const lay = (geo, m, list, cast) => { const H = {}; for (const q of list) (H[Math.floor(q.x / 40)] ||= []).push(q); for (const k in H) { const I = inst(geo, m, H[k], cast); I.computeBoundingSphere(); I.boundingSphere.radius += 1; I.frustumCulled = true; } };
+  const lay = (geo, m, list, cast) => { list = list.filter(q => Math.hypot(q.x + 1.35, q.z - 20.8) > 3.9); if (!list.length) return; const H = {}; for (const q of list) (H[Math.floor(q.x / 40)] ||= []).push(q); for (const k in H) { const I = inst(geo, m, H[k], cast); I.computeBoundingSphere(); I.boundingSphere.radius += 1; I.frustumCulled = true; } };
   const spot = (x, s, o) => { const z = shoreJ(x) + s; return { x, z, y: bedJ(x, z), ry: rv() * TAU, ...o }; }, tilt = q => { const e = .5, dx = (bedJ(q.x + e, q.z) - bedJ(q.x - e, q.z)) / (2 * e), dz = (bedJ(q.x, q.z + e) - bedJ(q.x, q.z - e)) / (2 * e), c = Math.cos(q.ry), n = Math.sin(q.ry); q.rx = Math.atan(dz * c + dx * n); q.rz = Math.atan(dx * c - dz * n); return q; };
   const half = coarse ? .55 : 1, edge = x => 32 + 2.6 * Math.sin(x * .11) + 1.7 * Math.sin(x * .29 + 1); // 林の手前のふち
   const bushes = [bush(0, 96), bush(1, 105), bush(i => i % 3 ? 0 : 2, 96)], LB = [[], [], []], gr = ['#ffffff', '#e4edcf', '#d2e0bd', '#f3ecc8'];
