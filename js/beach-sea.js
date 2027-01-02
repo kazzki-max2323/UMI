@@ -24,6 +24,7 @@ float net(vec2 q){float w=ns(q*.6+uT*.2)*.8;float a=lace(q*.8+vec2(uT*.2,uT*.12)
 `, HELP = FRAG.slice(FRAG.indexOf('float lace(vec2 p)'), FRAG.indexOf('void main()'));
   const VG = 'varying vec3 w;' + LIB + 'void main(){vec2 g=4.*sinh(position.xy*6.5);vec2 p=vec2(cameraPosition.x+g.x,cameraPosition.z-g.y);float s=p.y-shore(p.x);';
   // 海底
+  const WG = o => { o.onBeforeRender = (r, s, c) => wedge(c); };
   const bedM = new THREE.Mesh(gg, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, vertexShader: VG + 'w=vec3(p.x,bed(p,s),p.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: 'varying vec3 w;' + LIB + HELP + AQ + `void main(){vec2 p=w.xz;float D=max(-w.y,0.),L=length(w-cameraPosition),px=L*.0022;
   float rf=1.-smoothstep(.02,.1,px),wv=p.y*5.2+ns(p*.7)*5.+ns(p*2.1)*1.4,rp=sin(wv);vec3 n=normalize(vec3((ns(p*3.)-.5)*.25,1.,cos(wv)*.2*rf+(ns(p*2.3+4.)-.5)*.2));
   float bs=ns(p*1.3)*.5+ns(p*5.)*.5;vec3 a=mix(vec3(.5,.41,.28),vec3(.76,.67,.5),bs)*(1.+.13*rp*rf);a*=1.-.5*smoothstep(.55,.72,fb(p*.13+3.))*smoothstep(1.,3.,D);a*=.9+.25*ns(p*60.)*(1.-smoothstep(.004,.02,px));
@@ -31,7 +32,7 @@ float net(vec2 q){float w=ns(q*.6+uT*.2)*.8;float a=lace(q*.8+vec2(uT*.2,uT*.12)
   // 下から見た海面。真上だけ空がすけて、ななめは鏡のように水の色をうつす
   const top = new THREE.Mesh(gg, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, vertexShader: VG + 'w=vec3(p.x,s<0.?wave(p,s).x:-6.,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: 'varying vec3 w;' + LIB + HELP + AQ + `void main(){vec2 p=w.xz;float s=p.y-shore(p.x);if(s>-.3||bed(p,s)>w.y)discard;vec3 v=w-cameraPosition;float L=length(v);v/=L;float px=L*.0011/max(abs(v.y),.06),e=.08+L*.006;vec4 wv=wave(p,s);vec2 g=vec2(wave(p+vec2(e,0.),p.y-shore(p.x+e)).x-wv.x,wave(p+vec2(0.,e),s+e).x-wv.x)/e+rip(p-vec2(0.,uPh*3.),px)*1.15;vec3 n=normalize(vec3(-g.x,1.,-g.y));
   vec3 T=refract(v,-n,1.33),R=reflect(v,-n);R.y=-abs(R.y);vec3 m=aqua(R,w.y)*1.25+lit0()*vec3(.05,.17,.17)*smoothstep(.12,.75,length(g)+n.x*.3),c=m;if(dot(T,T)>0.){float k=max(T.y,0.),F=.02+.98*pow(1.-k,5.);T.y=max(T.y,.02);c=mix(sky(normalize(T),0.)*vec3(.82,.96,1.),m,F);}
-  float dd=-s,fo=smoothstep(30.,20.,dd)*exp(-wv.y*4.)*smoothstep(.4,.9,wv.z)+.8*exp(-dd*.35);fo*=smoothstep(.3,.7,fb(p*1.6+vec2(0.,uT*.3)));c=mix(c,lit0()*vec3(.2,.3,.31),clamp(fo,0.,.85));gl_FragColor=vec4(max(water3(c,w),0.),1.);}` })); top.frustumCulled = false; sea1(top);
+  float dd=-s,fo=smoothstep(30.,20.,dd)*exp(-wv.y*4.)*smoothstep(.4,.9,wv.z)+.8*exp(-dd*.35);fo*=smoothstep(.3,.7,fb(p*1.6+vec2(0.,uT*.3)));c=mix(c,lit0()*vec3(.2,.3,.31),clamp(fo,0.,.85));gl_FragColor=vec4(max(water3(c,w),0.),1.);}` })); top.frustumCulled = false; WG(top); WG(bedM); sea1(top);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 16), new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;' + LIB + HELP + AQ + 'void main(){vec3 d=normalize(p);gl_FragColor=vec4(aqua(d,cameraPosition.y)+sun*smoothstep(.02,.5,dir.y)*vec3(.09,.21,.2)*shaft(cameraPosition,d,17.),1.);}' })); dome.frustumCulled = false; dome.renderOrder = -5; sea1(dome);
 
   // ================= 水中の物の素材 =================
