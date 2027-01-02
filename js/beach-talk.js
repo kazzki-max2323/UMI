@@ -191,5 +191,5 @@
   const talking = () => !!document.querySelector('#rad b.on,#rad span.on') && !document.querySelector('#rad.off');
   GAME.talk = { next, time, talking, UP, F, dbg: { facts, get wait() { return wait; }, set wait(v) { wait = v; } } };
   // 浜辺を歩いている時、座っている時も、ときどき。ほかの言葉が出ている間は待つ
-  let wait = 50; setInterval(() => { if (document.hidden) return; if (GAME.auto || GAME.fire?.on || GAME.fish?.on || GAME.scope?.on || GAME.sea?.under || GAME.stars?.busy || GAME.stars?.hold || document.body.classList.contains('stu') || document.body.classList.contains('rdo') || !$('set').hidden) return; if (--wait > 0) return; if (talking() || $('say').classList.contains('on')) { wait = 6; return; } const s = next(false); GAME.lifeTell(s, time(s)); wait = 80 + Math.random() * 80; }, 1000);
+  let wait = 50; setInterval(() => { if (document.hidden) return; if (GAME.auto || GAME.hut?.zz || GAME.fire?.on || GAME.fish?.on || GAME.scope?.on || GAME.sea?.under || GAME.stars?.busy || GAME.stars?.hold || document.body.classList.contains('stu') || document.body.classList.contains('rdo') || !$('set').hidden) return; if (--wait > 0) return; if (talking() || $('say').classList.contains('on')) { wait = 6; return; } const s = next(false); GAME.lifeTell(s, time(s)); wait = 80 + Math.random() * 80; }, 1000);
 }
