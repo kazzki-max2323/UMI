@@ -81,3 +81,4 @@ body.uki:not(.touching) #act{left:auto;right:calc(50% + 5px);bottom:20px}body.uk
 #say,#fsay{text-wrap:balance}
 #say,#fsay{word-break:auto-phrase}
 .cine .tm{opacity:1}
+.clean #say.mu{display:block}
