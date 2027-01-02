@@ -49,11 +49,14 @@ float shell(float y,float h){float b=R*y;return sqrt(b*b+2.*R*h+h*h)-b;}
 float alt(vec3 p){return (p.y+dot(p.xz,p.xz)/(2.*R)-X.w)/S.w;}
 // どこに雲があるか。高さごとに位置をずらして、柱のようにまっすぐ立つのをふせぐ
 float cover(vec3 p,float h){float near=X.x>0.?smoothstep(X.x*.6,X.x*1.5,length(p.xz)):1.;vec3 w=p;w.xz-=vec2(${WIND})*T;vec2 q=w.xz+(tx(w*vec3(.11,.16,.11)+vec3(.21,.21-T*.0012,.21)).ra-.5)*(.7+1.7*h);q=q*S.x*mix(vec2(1.),vec2(.62,1.35),X.z);float c=tx(vec3(q*.026,.37+T*.0011)).a*.6+tx(vec3(q*.071+.4,.71-T*.002)).a*.4;return smoothstep(S.y,S.z,c)*near;}
-// 底は平ら、上はドーム形。大中小のこぶでけずる。うすい所ほどけずりを弱め、粒にちぎれず、うすい布のように消えていく
+// 底は雲ごとに高さがちがい、ふちほど高い。上はドーム形。大中小のこぶでけずる。うすい所ほどけずりを弱め、粒にちぎれず、うすい布のように消えていく
 float dens(vec3 p,float h,float c,float lod){vec3 q=p;q.xz-=vec2(${WIND})*T;float lo=0.;
   // あつい雲の底：なべ底のように平らにせず、たれ下がるこぶと切れこみをつける
   if(B>0.&&h<B+.1){vec3 g=tx(vec3(q.xz*.17,.57+T*.002)).gba,k=tx(vec3(q.xz*.5+.2,.21)).gba;lo=B*clamp((1.-g.x)*1.1+(1.-k.x)*.55-.35,0.,1.);if(h<lo)return 0.;}
-  float bs=smoothstep(lo,lo+.07+B*.25,h);float top=V.x+V.y*smoothstep(.34,.7,tx(vec3(q.xz*.085*S.x,.13+T*.0012)).a);
+  float z0=min(.56/S.w,.1+.075*S.w)*max(1.-B*3.2,0.),wb=.07+B*.25;
+  if(z0>.01&&h<lo+z0*1.5+.12){float g0=tx(vec3(q.xz*.062+.31,.27)).a,g1=tx(vec3(q.xz*.23+.1,.47+T*.0016)).g,g2=lod<1.5?tx(q*vec3(.62,.5,.62)+vec3(.1,-T*.003,.7)).b:.55;
+    lo+=z0*clamp((1.-c)*.5+(g0-.5)*1.5+(.62-g1)*1.15+(.55-g2)*.75+.12,0.,1.45);wb+=z0*(.12+.5*(1.-c));if(h<lo)return 0.;}
+  float bs=smoothstep(lo,lo+wb,h);float top=V.x+V.y*smoothstep(.34,.7,tx(vec3(q.xz*.085*S.x,.13+T*.0012)).a);
   float f=c*1.25-pow(h/top,2.)*(.4+.6*c);if(f<=0.)return 0.;
   float body=smoothstep(.28,.72,f),a=tx(q*vec3(.21,.25,.21)-vec3(0.,T*.0022,0.)).g;f-=(1.-a)*X.y;if(f<=0.)return 0.;
   if(lod>1.5)return clamp((f-X.y*.13)*V.z,0.,1.)*body*bs;
