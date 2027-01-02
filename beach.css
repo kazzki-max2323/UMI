@@ -80,3 +80,4 @@ body.uki:not(.touching) #act{left:auto;right:calc(50% + 5px);bottom:20px}body.uk
 .stu footer .row,.stu #act,.stu #act2,.stu #touch,.stu .top{display:none!important}@media(max-width:760px){#study{left:0;right:0;bottom:0;top:26dvh;width:auto;border-radius:20px 20px 0 0}}
 #say,#fsay{text-wrap:balance}
 #say,#fsay{word-break:auto-phrase}
+.cine .tm{opacity:1}
